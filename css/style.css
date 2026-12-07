@@ -378,6 +378,7 @@ html[lang="ar"] .about-hi { font-weight: 900; text-transform: none; line-height:
 .contact-title { font: 400 clamp(60px, 11vw, 190px)/.9 var(--font-display); text-transform: uppercase; margin-bottom: 30px; perspective: 800px; }
 html[lang="ar"] .contact-title { font-weight: 900; text-transform: none; line-height: 1.15; }
 .contact-title .c, .contact-title .wi { display: inline-block; }
+.contact-title .mask { display: inline-block; white-space: nowrap; transform-style: preserve-3d; } /* keep each word on one line */
 .contact-title.is-ready .c, .contact-title.is-ready .wi { transition: transform .5s var(--ease), color .3s; }
 .contact-title.is-ready .c:hover, .contact-title.is-ready .wi:hover { transform: translateY(-.12em) rotateX(25deg) scale(1.08); color: var(--tan); transition-duration: .12s; }
 .contact-lede { max-width: 560px; color: var(--muted); font-size: 19px; margin-bottom: 40px; }
@@ -401,6 +402,22 @@ html[lang="ar"] .contact-title { font-weight: 900; text-transform: none; line-he
 .lb-meta span { font: 600 12px var(--font-mono); letter-spacing: .14em; color: var(--tan); text-transform: uppercase; }
 .lb-meta strong { font: 400 30px var(--font-display); text-transform: uppercase; }
 @media (max-width: 700px) { .lb-nav { top: auto; bottom: 3vh; transform: none; } .lb-meta { display: none; } .lb-stage { height: 78vh; } }
+
+/* ---------- phones ---------- */
+.split .mask { white-space: nowrap; }
+@media (max-width: 640px) {
+  #gl { opacity: .6; }
+  .hero-title { font-size: clamp(44px, 13.5vw, 80px); }
+  .hero-stage { height: 500px; }
+  .phone { width: min(215px, 56vw); border-radius: 38px; padding: 9px; }
+  .phone-screen { border-radius: 30px; }
+  .phone-notch { top: 16px; width: 70px; height: 20px; }
+  .chip { padding: 7px 11px; font-size: 11px; border-radius: 12px; }
+  .chip-badge strong { font-size: 24px; }
+  .chip-badge span { font-size: 10px; }
+  .chip-badge { right: -12%; } .chip-rec { left: -12%; } .chip-cut { right: -8%; }
+  .contact-title { font-size: clamp(40px, 12.5vw, 80px); }
+}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

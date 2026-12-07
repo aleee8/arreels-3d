@@ -39,6 +39,7 @@
 
   /* ---------------------------------------------------------------- fill text */
   document.title = W("pageTitle") || document.title;
+  if (!FINE) $$('[data-t="workHint"]').forEach((el) => (el.dataset.t = "workHintTouch")); // phones can't hover
   $$("[data-t]").forEach((el) => (el.textContent = W(el.dataset.t)));
   $$("[data-html]").forEach((el) => (el.innerHTML = W(el.dataset.html))); // own content file
   $$("[data-icon]").forEach((el) => (el.innerHTML = ICON[el.dataset.icon] || ""));
@@ -489,10 +490,13 @@
     });
 
     // service cards swing in
-    gsap.from(".card", {
-      y: 110, rotateY: AR_ ? 28 : -28, rotateX: 14, opacity: 0, duration: 1.2, stagger: 0.12, ease: "expo.out",
-      scrollTrigger: { trigger: "#cards", start: "top 82%" },
-    });
+    // (side by side: one trigger with a stagger; stacked on phones: each card swings in as it arrives)
+    const wideCards = innerWidth > 960;
+    $$(".card").forEach((c, i) => gsap.from(c, {
+      y: wideCards ? 110 : 70, rotateY: (AR_ ? 1 : -1) * (wideCards ? 28 : 16), rotateX: 14, opacity: 0, duration: 1.2,
+      delay: wideCards ? i * 0.12 : 0, ease: "expo.out",
+      scrollTrigger: { trigger: wideCards ? "#cards" : c, start: wideCards ? "top 82%" : "top 90%" },
+    }));
 
     // process: pinned horizontal film strip on wide screens
     const mm = gsap.matchMedia();

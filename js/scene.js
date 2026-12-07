@@ -17,6 +17,7 @@
   const AR = window.AR3D || { velocity: 0, mouse: { x: 0, y: 0 } };
   const isRTL = document.documentElement.dir === "rtl";
   const small = () => innerWidth < 900;
+  const phone = () => innerWidth < 640; // on phones the reel parks at the screen edge so it never covers text
 
   /* ---------- renderer / camera ---------- */
   let renderer;
@@ -211,6 +212,15 @@
     if (!a) return cur;
     if (mid < stops[0].top + stops[0].h * 0.5) { a = b = stops[0]; k = 0; }
     const e = smooth(k);
+    if (phone()) {
+      // switch sides quickly near the section boundary, shrinking as it crosses
+      const e2 = smooth(Math.min(1, Math.max(0, (k - 0.4) / 0.2)));
+      const sa = Math.sign(a.x) || 1, sb = Math.sign(b.x) || 1, dip = Math.sin(Math.PI * e2);
+      return {
+        x: lerp(sa, sb, e2) * 2.55, y: -2.9 + dip * 0.4, s: 0.44 * (1 - 0.45 * dip),
+        rx: lerp(a.pose.rx, b.pose.rx, e), ry: lerp(a.pose.ry, b.pose.ry, e),
+      };
+    }
     const sm = small() ? 0.62 : 1;
     return {
       x: lerp(a.x, b.x, e) * (small() ? 0.35 : 1), y: lerp(a.y, b.y, e) + (small() ? -2.2 : 0), s: lerp(a.s, b.s, e) * sm,
@@ -258,6 +268,7 @@
     strip.rotation.set(-0.35 + mouse.y * 0.1, 0, -0.18 + mouse.x * 0.05);
     strip.position.set(0, cur.y * 0.3, 0);
     strip.material.opacity = ent;
+    strip.visible = !phone(); // too busy over text on a narrow screen
 
     // floaters bob, spin and drift against the mouse (parallax by depth)
     floaters.forEach((m) => {
@@ -268,7 +279,7 @@
       m.rotation.x += d.spin.x + v * 0.0006;
       m.rotation.y += d.spin.y + 0.004;
       m.rotation.z += d.spin.z;
-      m.scale.setScalar((small() ? 0.6 : 1) * ent + 0.0001);
+      m.scale.setScalar((phone() ? 0.45 : small() ? 0.6 : 1) * ent + 0.0001);
     });
 
     // dust drifts up, scroll pushes it
