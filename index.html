@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ARreels | Promotional Reels, Videography &amp; Photography</title>
+  <meta name="description" content="ARreels creates scroll-stopping promotional reels for brands and businesses: videography, photography and editing.">
+  <meta name="theme-color" content="#f3ece1">
+  <meta property="og:title" content="ARreels | Promotional Reels">
+  <meta property="og:image" content="og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body class="is-loading">
+
+  <!-- ============ preloader ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-top"><span>ARREELS</span><span class="loader-rec"><i></i>REC</span></div>
+    <div class="loader-count"><span id="loaderNum">000</span><small>%</small></div>
+    <div class="loader-tc" id="loaderTc">00:00:00:00</div>
+    <div class="loader-bar"><i id="loaderBar"></i></div>
+  </div>
+
+  <!-- page-change curtain (language switch) -->
+  <div class="curtain" id="curtain" aria-hidden="true"><span>AR</span></div>
+
+  <!-- 3D scene -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><b id="cursorLabel"></b></span></div>
+
+  <!-- ============ nav ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="logo magnetic" data-scroll aria-label="ARreels home"><span>AR</span>reels</a>
+    <nav class="nav-links">
+      <a href="#work" data-scroll data-t="navWork"></a>
+      <a href="#services" data-scroll data-t="navServices"></a>
+      <a href="#about" data-scroll data-t="navAbout"></a>
+      <a href="#contact" data-scroll data-t="navContact"></a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-tc" id="navTc" aria-hidden="true">00:00:00:00</span>
+      <button class="lang magnetic" id="langBtn" type="button"></button>
+      <a class="btn btn-dark btn-sm magnetic wa-link" target="_blank" rel="noopener"><span data-t="navCta"></span></a>
+    </div>
+    <i class="nav-progress" id="navProgress"></i>
+  </header>
+
+  <main id="top">
+    <!-- ============ hero ============ -->
+    <section class="hero" data-theme="light" data-gl="3.4,0.2,1,0">
+      <div class="hero-copy">
+        <p class="eyebrow hero-role"><i class="dot"></i><span data-t="role"></span></p>
+        <h1 class="hero-title split" id="heroTitle" data-html="heroTitle"></h1>
+        <p class="hero-lede reveal-up" data-t="heroLede"></p>
+        <div class="hero-ctas reveal-up">
+          <a class="btn btn-wa magnetic wa-link" target="_blank" rel="noopener"><span class="btn-ico" data-icon="wa"></span><span data-t="ctaWhatsapp"></span></a>
+          <a class="btn btn-ghost magnetic" href="#work" data-scroll><span data-t="ctaWork"></span><span class="btn-arrow">↓</span></a>
+        </div>
+      </div>
+
+      <div class="hero-stage" id="heroStage">
+        <div class="phone" id="phone">
+          <div class="phone-screen">
+            <video id="heroVideo" muted loop playsinline autoplay preload="auto"></video>
+            <div class="phone-ui">
+              <span class="phone-handle">@<span class="ig-handle"></span></span>
+              <span class="phone-heart">♥</span>
+            </div>
+          </div>
+          <span class="phone-notch"></span>
+          <div class="chip chip-badge" id="heroBadge"><strong></strong><span></span></div>
+          <div class="chip chip-rec"><i></i>REC <span id="recTc">00:00</span></div>
+          <div class="chip chip-cut">✂ CUT</div>
+        </div>
+        <div class="phone-shadow"></div>
+      </div>
+
+      <a class="scroll-hint" href="#work" data-scroll aria-label="Scroll"><span></span></a>
+    </section>
+
+    <!-- ============ marquee ============ -->
+    <section class="marquees" aria-hidden="true" data-theme="light">
+      <div class="marquee m1"><div class="marquee-track" data-marquee="1"></div></div>
+      <div class="marquee m2"><div class="marquee-track" data-marquee="-1"></div></div>
+    </section>
+
+    <!-- ============ work: 3D ring ============ -->
+    <section class="work" id="work" data-theme="dark" data-gl="-6.5,2.2,0.7,1">
+      <div class="section-head">
+        <p class="eyebrow" data-t="workEyebrow"></p>
+        <h2 class="section-title split" data-t="workTitle"></h2>
+        <p class="section-hint" data-t="workHint"></p>
+      </div>
+      <div class="ring-stage" id="ringStage">
+        <div class="ring-tilt" id="ringTilt">
+          <div class="ring" id="ring"></div>
+        </div>
+        <div class="ring-floor"></div>
+      </div>
+      <div class="ring-controls">
+        <button class="round magnetic" id="ringPrev" type="button" aria-label="Previous">←</button>
+        <div class="ring-info"><span class="ring-count" id="ringCount">01 / 06</span><strong id="ringTitle"></strong><span id="ringClient"></span></div>
+        <button class="round magnetic" id="ringNext" type="button" aria-label="Next">→</button>
+      </div>
+    </section>
+
+    <!-- ============ stats ============ -->
+    <section class="stats" data-theme="light" data-gl="4.8,-0.5,0.85,2">
+      <div class="stats-grid" id="stats"></div>
+    </section>
+
+    <!-- ============ services ============ -->
+    <section class="services" id="services" data-theme="light" data-gl="-5.2,-1.6,0.8,3">
+      <div class="section-head">
+        <p class="eyebrow" data-t="servicesEyebrow"></p>
+        <h2 class="section-title split" data-t="servicesTitle"></h2>
+        <p class="section-hint" data-t="servicesHint"></p>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- ============ process (pinned horizontal) ============ -->
+    <section class="process" id="process" data-theme="dark" data-gl="0,3.6,0.55,4">
+      <div class="process-pin">
+        <div class="section-head">
+          <p class="eyebrow" data-t="processEyebrow"></p>
+          <h2 class="section-title split" data-t="processTitle"></h2>
+        </div>
+        <div class="filmline"><i id="filmFill"></i></div>
+        <div class="process-track" id="processTrack"></div>
+      </div>
+    </section>
+
+    <!-- ============ about ============ -->
+    <section class="about" id="about" data-theme="light" data-gl="4.2,0,1.05,5">
+      <div class="about-mono" aria-hidden="true">AR</div>
+      <div class="about-inner">
+        <p class="eyebrow" data-t="aboutEyebrow"></p>
+        <h2 class="about-hi"><span class="split" data-t="aboutHi"></span><br><em class="split owner-first"></em></h2>
+        <div class="about-text" id="aboutText"></div>
+        <div class="about-tags" id="aboutTags"></div>
+      </div>
+    </section>
+
+    <!-- ============ contact ============ -->
+    <section class="contact" id="contact" data-theme="dark" data-gl="4.6,-0.4,1.2,6">
+      <p class="eyebrow" data-t="contactEyebrow"></p>
+      <h2 class="contact-title" id="contactTitle" data-html="contactTitle"></h2>
+      <p class="contact-lede" data-t="contactLede"></p>
+      <div class="contact-ctas">
+        <a class="btn btn-wa btn-xl magnetic wa-link" target="_blank" rel="noopener"><span class="btn-ico" data-icon="wa"></span><span data-t="ctaWhatsapp"></span></a>
+        <a class="btn btn-light btn-xl magnetic ig-link" target="_blank" rel="noopener"><span class="btn-ico" data-icon="ig"></span><span data-t="ctaInstagram"></span></a>
+      </div>
+      <footer class="footer">
+        <span>© <span id="year"></span> ARreels · <span class="owner-name"></span> · <span class="owner-loc"></span></span>
+        <span class="footer-tc" id="clock">00:00:00</span>
+        <a href="#top" data-scroll class="magnetic" data-t="toTop"></a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ============ lightbox ============ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="lb-close round magnetic" id="lbClose" type="button" aria-label="Close">✕</button>
+    <button class="lb-nav lb-prev round magnetic" id="lbPrev" type="button" aria-label="Previous">←</button>
+    <div class="lb-stage" id="lbStage"></div>
+    <button class="lb-nav lb-next round magnetic" id="lbNext" type="button" aria-label="Next">→</button>
+    <div class="lb-meta" id="lbMeta"></div>
+  </div>
+
+  <!-- libraries (the page still works without them, just with fewer animations) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/content.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
+  <script src="js/scene.js?v=5"></script>
+</body>
+</html>
