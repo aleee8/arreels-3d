@@ -1,4 +1,4 @@
-/* Site text & media. Copied from arreels-portfolio/content. Edit here. */
+/* Site text & media. Edited with ARreels Studio (/studio/) or by hand. */
 window.SITE = {
   "whatsappNumber": "96181278818",
   "whatsappMessage": {
@@ -60,6 +60,22 @@ window.SITE = {
     }
   ],
   "reels": [
+    {
+      "video": "assets/videos/test-mxe10egu.mp4",
+      "cover": "assets/images/test-mxe10egu.jpg",
+      "title": {
+        "en": "test",
+        "ar": "testing"
+      },
+      "client": {
+        "en": "",
+        "ar": ""
+      },
+      "category": {
+        "en": "just test",
+        "ar": ""
+      }
+    },
     {
       "video": "assets/videos/sep-winter-collection.mp4",
       "cover": "assets/images/sep-winter-collection.jpg",
