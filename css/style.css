@@ -469,29 +469,6 @@ html.lenis-stopped { overflow: hidden; }
   .process-pin { min-height: 0; padding-bottom: 50px; }
 }
 
-/* ---------- gear: the camera you can take apart ---------- */
-.gear { padding-top: clamp(80px, 12vh, 140px); padding-bottom: clamp(60px, 10vh, 120px); }
-.gear-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-.gear-head { margin-bottom: 0; }
-.gear-how { margin-top: 14px; font: 600 12px/1.5 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brown); }
-html[lang="ar"] .gear-how { font-family: var(--font-body); letter-spacing: 0; font-size: 14px; text-transform: none; }
-.gear-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.gear-btn {
-  padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
-  font-weight: 600; font-size: 14px; color: var(--fg);
-  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease), transform var(--t-quick) var(--ease);
-}
-.gear-btn:hover { border-color: var(--brown); }
-.gear-btn:active { transform: scale(.96); }
-.gear-btn.is-on { background: var(--brown); border-color: var(--brown); color: var(--cream); }
-.gear-stage { position: relative; aspect-ratio: 640 / 560; }
-.gear-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: light; }
-body.cursor-away .cursor { opacity: 0; }
-@media (max-width: 900px) {
-  .gear-inner { grid-template-columns: 1fr; }
-  .gear-stage { margin: 0 calc(var(--pad) * -0.5); }
-}
-
 /* ---------- touch screens: lighter rendering ---------- */
 /* The cards are already 90% solid, so the background blur behind them is barely visible,
    but over the moving 3D scene a phone has to redo it every frame. Skip it on touch screens. */
