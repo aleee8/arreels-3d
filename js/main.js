@@ -210,33 +210,55 @@
   const stage = $("#ringStage");
   stage.addEventListener("pointerenter", () => (hoverRing = true));
   stage.addEventListener("pointerleave", () => { hoverRing = false; lastInteract = performance.now(); });
-  let downX = 0, lastX = 0, moved = 0, downTarget = null;
+  // A tap opens a reel, a sideways drag spins the ring. Fingers wobble, so a tap may move a little
+  // before it counts as a drag, and the ring only starts turning once it is clearly a drag.
+  const TAP = FINE ? 6 : 16;
+  let downX = 0, downY = 0, lastX = 0, moved = 0, downT = 0, spinning = false;
   stage.addEventListener("pointerdown", (e) => {
-    dragging = true; downX = lastX = e.clientX; moved = 0; vel = 0; lastInteract = lastUser = performance.now();
-    downTarget = e.target.closest(".reel");
+    if (e.button > 0) return;
+    dragging = true; spinning = false; moved = 0; vel = 0;
+    downX = lastX = e.clientX; downY = e.clientY; downT = lastInteract = lastUser = performance.now();
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener("pointermove", (e) => {
     if (!dragging) return;
+    moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY));
+    if (!spinning) {
+      if (Math.abs(e.clientX - downX) < TAP) return;
+      spinning = true; lastX = e.clientX;
+    }
     const dx = e.clientX - lastX;
     lastX = e.clientX;
-    moved = Math.max(moved, Math.abs(e.clientX - downX));
     angle += dx * 0.28;
     vel = dx * 0.28;
     lastUser = performance.now();
   });
-  const endDrag = (e) => {
+  const endDrag = (e, lifted) => {
     if (!dragging) return;
     dragging = false; lastInteract = performance.now();
-    snap = Math.round((angle + vel * 8) / STEP) * STEP;
-    if (moved < 6 && downTarget) {
-      const i = +downTarget.dataset.i;
-      snap = angle + norm(-(i * STEP) - angle); vel = 0; // bring the clicked card to the front...
+    if (spinning) { snap = Math.round((angle + vel * 8) / STEP) * STEP; return; }
+    // a tap (finger lifted, not taken over by the page scroll): open what was tapped,
+    // or the front reel when the phone couldn't tell which card is under the finger (3D hit-testing)
+    if (lifted && moved < TAP && performance.now() - downT < 800) {
+      // work out the card ourselves: the closest-facing card whose outline holds the finger
+      let el = null, bestD = 999;
+      cards.forEach((c, i) => {
+        const d = Math.abs(norm(i * STEP + angle)), r = c.getBoundingClientRect();
+        if (d < 80 && d < bestD && downX >= r.left && downX <= r.right && downY >= r.top && downY <= r.bottom) { bestD = d; el = c; }
+      });
+      el = el || cards[front] || cards[0];
+      const i = +el.dataset.i;
+      snap = angle + norm(-(i * STEP) - angle); vel = 0; // bring the tapped card to the front...
       openLightbox(i, e.clientX, e.clientY);              // ...and play it
     }
   };
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("pointerup", (e) => endDrag(e, true));
+  stage.addEventListener("pointercancel", (e) => endDrag(e, false)); // the browser took it for a scroll
+  // keyboard: Enter / Space on a reel opens it too
+  ring.addEventListener("click", (e) => {
+    const el = e.target.closest(".reel");
+    if (el && e.detail === 0) openLightbox(+el.dataset.i);
+  });
   const nudge = (dir) => { vel = 0; snap = Math.round(angle / STEP) * STEP + dir * STEP; lastInteract = lastUser = performance.now(); };
   $("#ringPrev").addEventListener("click", () => nudge(AR_ ? -1 : 1));
   $("#ringNext").addEventListener("click", () => nudge(AR_ ? 1 : -1));
