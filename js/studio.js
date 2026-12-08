@@ -99,7 +99,9 @@
     });
     if (r.status === 401) throw new Error("The GitHub key has expired or was removed. Open “Set up the key” on the lock screen and add a new one.");
     if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.text()).slice(0, 160)}`);
-    return r.status === 204 ? null : r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+    if (r.status === 204) return null;
+    const raw = /\.raw/.test((opt.headers && opt.headers.Accept) || ""); // a file's own text (its type still says "json")
+    return raw ? r.text() : r.json();
   }
   // upload a big file with a progress bar (fetch can't report upload progress)
   function uploadBlob(b64, onProg) {
