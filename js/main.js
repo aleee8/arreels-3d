@@ -43,6 +43,7 @@
   /* ---------------------------------------------------------------- fill text */
   document.title = W("pageTitle") || document.title;
   if (!FINE) $$('[data-t="workHint"]').forEach((el) => (el.dataset.t = "workHintTouch")); // phones can't hover
+  if (!FINE) $$('[data-t="gearHow"]').forEach((el) => (el.dataset.t = "gearHowTouch"));
   $$("[data-t]").forEach((el) => (el.textContent = W(el.dataset.t)));
   $$("[data-html]").forEach((el) => (el.innerHTML = W(el.dataset.html))); // own content file
   $$("[data-icon]").forEach((el) => (el.innerHTML = ICON[el.dataset.icon] || ""));
@@ -402,6 +403,28 @@
   };
   let lastY = scrollY, lastT = performance.now();
   // floating WhatsApp button (phones): appears after the hero, steps aside at the contact section
+  // the camera section: the site's buttons drive the camera inside the frame, and it reports back
+  const gearFrame = $("#gearFrame");
+  if (gearFrame) {
+    const gearBtns = $$("[data-gear]");
+    gearBtns.forEach((b) => b.addEventListener("click", () => {
+      const g = gearFrame.contentWindow && gearFrame.contentWindow.gear;
+      if (g) g.toggle(b.dataset.gear);
+      if (navigator.vibrate && !FINE) navigator.vibrate(8);
+    }));
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || !e.data.gear) return;
+      const st = e.data.gear;
+      gearBtns.forEach((b) => {
+        if (b.dataset.gear === "apart") b.classList.toggle("is-on", st.apart > 0.5);
+        if (b.dataset.gear === "screen") b.classList.toggle("is-on", st.screen > 0);
+      });
+    });
+    // the custom cursor can't follow into the frame, so hide it there
+    gearFrame.addEventListener("mouseenter", () => document.body.classList.add("cursor-away"));
+    gearFrame.addEventListener("mouseleave", () => document.body.classList.remove("cursor-away"));
+  }
+
   const fab = $("#fab");
   let contactVisible = false;
   new IntersectionObserver(([en]) => { contactVisible = en.isIntersecting; onScroll(); }, { threshold: 0.15 }).observe($("#contact"));
@@ -604,9 +627,12 @@
         scrollTrigger: { trigger: el, start: "top 86%" },
       });
     });
-    $$(".section-head .eyebrow, .section-hint, .about .eyebrow, .contact > .eyebrow, .contact-lede, .contact-ctas, .about-tags, .ring-controls").forEach((el) => {
+    $$(".section-head .eyebrow, .section-hint, .gear-how, .gear-btns, .about .eyebrow, .contact > .eyebrow, .contact-lede, .contact-ctas, .about-tags, .ring-controls").forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
     });
+
+    // the camera rises into place
+    gsap.from(".gear-stage", { y: 80, opacity: 0, scale: 0.92, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: ".gear-stage", start: "top 88%" } });
 
     // ring tilts up as it arrives
     gsap.fromTo("#ringTilt", { rotateX: 28, scale: 0.78, y: 60 }, {

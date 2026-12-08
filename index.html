@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body class="is-loading">
 
@@ -149,6 +149,27 @@
       <div class="cards" id="cards"></div>
     </section>
 
+    <!-- ============ gear: a camera you can turn and take apart (gear/camera.html) ============ -->
+    <section class="gear" id="gear" data-theme="light" data-gl="6.4,3.4,0.38,2">
+      <div class="gear-inner">
+        <div class="section-head gear-head">
+          <p class="eyebrow" data-t="gearEyebrow"></p>
+          <h2 class="section-title split" data-t="gearTitle"></h2>
+          <p class="section-hint" data-t="gearHint"></p>
+          <p class="gear-how" data-t="gearHow"></p>
+          <div class="gear-btns">
+            <button class="gear-btn" type="button" data-gear="apart" data-t="gearApart"></button>
+            <button class="gear-btn" type="button" data-gear="screen" data-t="gearScreen"></button>
+            <button class="gear-btn" type="button" data-gear="focus" data-t="gearFocus"></button>
+            <button class="gear-btn" type="button" data-gear="zoom" data-t="gearZoom"></button>
+          </div>
+        </div>
+        <div class="gear-stage">
+          <iframe id="gearFrame" src="gear/camera.html?v=1" title="A video camera you can turn and take apart" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ process (pinned horizontal) ============ -->
     <section class="process" id="process" data-theme="dark" data-gl="0,3.6,0.55,4">
       <div class="process-pin">
@@ -212,7 +233,7 @@
   <script>document.write('<script src="js/content.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
   <noscript></noscript>
   <script src="js/studio-boot.js?v=14"></script><!-- private editor at /studio/; does nothing for visitors -->
-  <script src="js/main.js?v=12"></script>
+  <script src="js/main.js?v=13"></script>
   <script src="js/scene.js?v=12"></script>
 </body>
 </html>

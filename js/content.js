@@ -414,6 +414,42 @@ window.SITE = {
       "en": "Every package includes filming, editing, music and captions, delivered in 9:16 and ready for Instagram and TikTok.",
       "ar": "كل باقة تشمل التصوير والمونتاج والموسيقى والنصوص، بمقاس 9:16 وجاهزة لإنستغرام وتيك توك."
     },
+    "gearEyebrow": {
+      "en": "Behind the lens",
+      "ar": "خلف العدسة"
+    },
+    "gearTitle": {
+      "en": "The gear",
+      "ar": "المعدّات"
+    },
+    "gearHint": {
+      "en": "The tools behind every reel. Turn the camera and take it apart to see what's inside.",
+      "ar": "الأدوات وراء كل ريل. دوّر الكاميرا وفكّكها لترى ما بداخلها."
+    },
+    "gearHow": {
+      "en": "Drag to turn it · hover to take it apart",
+      "ar": "اسحب لتدويرها · مرّر الماوس فوقها لتفكيكها"
+    },
+    "gearHowTouch": {
+      "en": "Swipe sideways to turn it · tap it to take it apart",
+      "ar": "اسحب يميناً أو يساراً لتدويرها · اضغط عليها لتفكيكها"
+    },
+    "gearApart": {
+      "en": "Take apart",
+      "ar": "فكّك"
+    },
+    "gearScreen": {
+      "en": "Flip screen",
+      "ar": "اقلب الشاشة"
+    },
+    "gearFocus": {
+      "en": "Focus",
+      "ar": "التركيز"
+    },
+    "gearZoom": {
+      "en": "Zoom",
+      "ar": "الزوم"
+    },
     "mostPopular": {
       "en": "Most popular",
       "ar": "الأكثر طلباً"
