@@ -206,7 +206,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="js/content.js?v=11"></script>
+  <!-- text & reels: always the newest copy (changes from /studio/ show up right after publishing) -->
+  <script>document.write('<script src="js/content.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
+  <noscript></noscript>
   <script src="js/studio-boot.js?v=12"></script><!-- private editor at /studio/; does nothing for visitors -->
   <script src="js/main.js?v=11"></script>
   <script src="js/scene.js?v=11"></script>

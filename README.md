@@ -27,7 +27,7 @@ python -m http.server 5180 --directory "%USERPROFILE%\Desktop\arreels-3d"
 
 ## Editing text and videos
 All text, prices, links and the reel list are in `js/content.js`. Videos and covers go
-in `assets/`. After changing a CSS/JS file, bump `?v=11` in `index.html` so browsers
+in `assets/`. After changing a CSS/JS file, bump `?v=N` in `index.html` so browsers
 load the new version.
 
 ## Studio (private editor)
