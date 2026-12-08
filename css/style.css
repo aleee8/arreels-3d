@@ -74,7 +74,7 @@ body.theme-dark em { color: var(--tan); }
   0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
   60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
 }
-main { position: relative; z-index: 1; }
+main { position: relative; z-index: 1; overflow-x: clip; } /* nothing can push the page sideways, even mid-animation */
 
 /* ---------- preloader ---------- */
 .loader {
