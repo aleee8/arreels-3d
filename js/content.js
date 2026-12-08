@@ -23,7 +23,7 @@ window.SITE = {
   "defaultLanguage": "auto",
   "showreel": "assets/videos/showreel-arreels.mp4",
   "heroBadge": {
-    "value": "184k",
+    "value": "183k",
     "label": {
       "en": "views on a single reel",
       "ar": "مشاهدة لريل واحد"
