@@ -256,6 +256,8 @@
     if ((el = t.closest(".stat"))) { const i = idx(el, ".stat"); return { el, title: `Number ${i + 1}`, reload: true, fields: [
       { type: "text", label: "Number (like 100K+)", path: ["stats", i, "value"] },
       { type: "i18n", label: "Label", path: ["stats", i, "label"] }] }; }
+    if ((el = t.closest(".bts-card"))) { const i = idx(el, ".bts-card"); return { el, title: `Clip ${i + 1}`, reload: true, fields: [
+      { type: "i18n", label: "Caption", path: ["about", "bts", i, "caption"] }] }; }
     if ((el = t.closest("#aboutText"))) return { el, title: "About text", reload: true, fields: [
       { type: "paras", label: "Text (leave an empty line between paragraphs)", path: ["about", "text"] }] };
     if ((el = t.closest(".owner-first"))) return { el, title: "First name", reload: true, fields: [{ type: "i18n", label: "First name", path: ["firstName"] }] };
@@ -268,7 +270,7 @@
     return null;
   }
   const W = (k) => L(site.wording && site.wording[k]);
-  const EDITABLE = "[data-t], [data-html], .card, .step, .stat, #heroBadge, #phone, #aboutText, .owner-first, .owner-name, .owner-loc";
+  const EDITABLE = "[data-t], [data-html], .card, .step, .stat, .bts-card, #heroBadge, #phone, #aboutText, .owner-first, .owner-name, .owner-loc";
 
   // rich headline <-> simple text with *stars*
   const richToText = (h) => { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/&nbsp;/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?em>/gi, "*"); return d.textContent; };

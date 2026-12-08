@@ -107,6 +107,36 @@
   const tags = [...new Set((S.reels || []).map((r) => t(r.category)).filter(Boolean)), "Instagram", "TikTok"];
   $("#aboutTags").innerHTML = tags.map((x) => `<span>${esc(x)}</span>`).join("");
 
+  /* about: his photo */
+  const aboutPhoto = $("#aboutPhoto");
+  if (S.about && S.about.photo) {
+    const img = $("img", aboutPhoto);
+    img.src = S.about.photo;
+    img.alt = `${t(S.ownerName) || t(S.firstName)} ${AR_ ? "في موقع التصوير" : "on set"}`;
+    aboutPhoto.hidden = false;
+    $("#about").classList.add("has-photo");
+  }
+
+  /* behind the scenes: short clips that play silently while on screen */
+  const btsList = ((S.about && S.about.bts) || []).filter((b) => b && (b.video || b.photo));
+  if (!btsList.length) $("#bts").remove();
+  else {
+    $("#btsRow").innerHTML = btsList.map((b, i) => `<figure class="bts-card" style="--tilt:${[-3, 2, -2, 3][i % 4]}deg">
+      <div class="bts-media">${b.video
+        ? `<video muted loop playsinline preload="none"${b.photo ? ` poster="${esc(b.photo)}"` : ""} data-src="${esc(b.video)}" aria-label="${esc(t(b.caption))}"></video>`
+        : `<img src="${esc(b.photo)}" alt="${esc(t(b.caption))}" loading="lazy">`}
+        <span class="bts-rec"><i></i>BTS</span></div>
+      <figcaption>${esc(t(b.caption))}</figcaption></figure>`).join("");
+    const playBts = new IntersectionObserver((entries) => entries.forEach((en) => {
+      const v = en.target;
+      if (en.isIntersecting && !SAVE) {
+        if (!v.src) v.src = v.dataset.src;
+        const p = v.play(); if (p && p.catch) p.catch(() => {});
+      } else v.pause();
+    }), { threshold: 0.35 });
+    $$("#btsRow video").forEach((v) => playBts.observe(v));
+  }
+
   /* ---------------------------------------------------------------- split text */
   // English: word masks with letters inside. Arabic: whole words (splitting would break the joined letters).
   function split(el) {
@@ -604,6 +634,8 @@
         scrollTrigger: { trigger: el, start: "top 86%" },
       });
     });
+    gsap.from(".bts-card", { y: 90, rotate: (i) => [-10, 8, -6][i % 3], opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.12, scrollTrigger: { trigger: "#btsRow", start: "top 88%" } });
+    gsap.from("#aboutPhoto", { y: 80, rotate: 9, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: "#about", start: "top 70%" } });
     $$(".section-head .eyebrow, .section-hint, .about .eyebrow, .contact > .eyebrow, .contact-lede, .contact-ctas, .about-tags, .ring-controls").forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
     });

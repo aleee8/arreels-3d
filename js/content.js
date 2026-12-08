@@ -305,19 +305,31 @@ window.SITE = {
       "en": "I'm the person behind ARreels. I shoot and edit promotional reels that show what makes a business worth visiting.\n\nRestaurants, gyms, shops, events: I handle the whole process, from planning and filming to editing a reel that grabs attention in the first second and is ready to post.",
       "ar": "أنا صاحب ARreels. أصوّر وأمنتج ريلز ترويجية تُظهر ما يميّز كل نشاط تجاري.\n\nمطاعم، نوادٍ رياضية، محلات، مناسبات: أتولى العملية كاملة، من التخطيط والتصوير إلى مونتاج ريل يشدّ الانتباه من أول ثانية وجاهز للنشر."
     },
-    "photo": "",
+    "photo": "assets/photos/on-set.jpg",
     "bts": [
       {
-        "photo": ""
+        "video": "assets/bts/studio-lookbook.mp4",
+        "photo": "assets/bts/studio-lookbook.jpg",
+        "caption": {
+          "en": "Studio lookbook shoot",
+          "ar": "تصوير لوك بوك في الاستوديو"
+        }
       },
       {
-        "photo": ""
+        "video": "assets/bts/event-stand.mp4",
+        "photo": "assets/bts/event-stand.jpg",
+        "caption": {
+          "en": "Covering an event",
+          "ar": "تغطية فعالية"
+        }
       },
       {
-        "photo": ""
-      },
-      {
-        "photo": ""
+        "video": "assets/bts/street-shoot.mp4",
+        "photo": "assets/bts/street-shoot.jpg",
+        "caption": {
+          "en": "Street shoot for a clothing store",
+          "ar": "تصوير خارجي لمحل ملابس"
+        }
       }
     ]
   },
@@ -413,6 +425,18 @@ window.SITE = {
     "servicesHint": {
       "en": "Every package includes filming, editing, music and captions, delivered in 9:16 and ready for Instagram and TikTok.",
       "ar": "كل باقة تشمل التصوير والمونتاج والموسيقى والنصوص، بمقاس 9:16 وجاهزة لإنستغرام وتيك توك."
+    },
+    "btsEyebrow": {
+      "en": "Behind the scenes",
+      "ar": "خلف الكواليس"
+    },
+    "btsTitle": {
+      "en": "On set",
+      "ar": "في موقع التصوير"
+    },
+    "btsHint": {
+      "en": "A look at the shoots behind the reels: in the studio, at events and out on the street.",
+      "ar": "لمحة من جلسات التصوير وراء الريلز: في الاستوديو، في الفعاليات، وفي الشارع."
     },
     "mostPopular": {
       "en": "Most popular",

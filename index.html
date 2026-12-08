@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body class="is-loading">
 
@@ -149,6 +149,16 @@
       <div class="cards" id="cards"></div>
     </section>
 
+    <!-- ============ behind the scenes: real clips from shoots (content: about.bts) ============ -->
+    <section class="bts" id="bts" data-theme="light" data-gl="-6.6,-3.2,0.36,2">
+      <div class="section-head">
+        <p class="eyebrow" data-t="btsEyebrow"></p>
+        <h2 class="section-title split" data-t="btsTitle"></h2>
+        <p class="section-hint" data-t="btsHint"></p>
+      </div>
+      <div class="bts-row" id="btsRow"></div>
+    </section>
+
     <!-- ============ process (pinned horizontal) ============ -->
     <section class="process" id="process" data-theme="dark" data-gl="0,3.6,0.55,4">
       <div class="process-pin">
@@ -163,8 +173,9 @@
     </section>
 
     <!-- ============ about ============ -->
-    <section class="about" id="about" data-theme="light" data-gl="4.2,0,1.05,5">
+    <section class="about" id="about" data-theme="light" data-gl="6.2,3.6,0.45,5">
       <div class="about-mono" aria-hidden="true">AR</div>
+      <figure class="about-photo" id="aboutPhoto" hidden><img alt="" loading="lazy" decoding="async"><span class="about-photo-tag"><i></i><b class="owner-name"></b></span></figure>
       <div class="about-inner">
         <p class="eyebrow" data-t="aboutEyebrow"></p>
         <h2 class="about-hi"><span class="split" data-t="aboutHi"></span><br><em class="split owner-first"></em></h2>
@@ -211,8 +222,8 @@
   <!-- text & reels: always the newest copy (changes from /studio/ show up right after publishing) -->
   <script>document.write('<script src="js/content.js?t=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
   <noscript></noscript>
-  <script src="js/studio-boot.js?v=14"></script><!-- private editor at /studio/; does nothing for visitors -->
-  <script src="js/main.js?v=12"></script>
+  <script src="js/studio-boot.js?v=15"></script><!-- private editor at /studio/; does nothing for visitors -->
+  <script src="js/main.js?v=14"></script>
   <script src="js/scene.js?v=12"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+# raw files from the phone (the web versions live in assets/)
+*.MOV
+*.mov
+*.jpg.jpeg
