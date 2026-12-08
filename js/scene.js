@@ -24,7 +24,10 @@
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (e) { canvas.remove(); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small() ? 1.5 : 2));
+  // quality drops a little on its own if the device can't keep up (see tick)
+  let quality = 1;
+  const dpr = () => Math.max(0.75, Math.min(devicePixelRatio, small() ? 1.5 : 2) * quality);
+  renderer.setPixelRatio(dpr());
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -197,9 +200,13 @@
   }
   measure();
   addEventListener("load", measure);
-  setInterval(measure, 2000); // pinned sections change the page height
+  // pinned sections change the page height
+  if (window.ResizeObserver) new ResizeObserver(() => measure()).observe(document.body);
+  else setInterval(measure, 2000);
 
   const cur = { x: 3.4, y: 0.2, s: 1, rx: 0.25, ry: -0.55 };
+  const KEYS = ["x", "y", "s", "rx", "ry"];
+  const DUST_DARK = new THREE.Color(0xe9d4bb), DUST_LIGHT = new THREE.Color(0x8a6448);
   const lerp = (a, b, k) => a + (b - a) * k;
   const smooth = (k) => k * k * (3 - 2 * k);
   function targetPose() {
@@ -236,7 +243,8 @@
   function tick() {
     if (!running) return;
     if (AR.paused) { clock.getDelta(); if (!RM) requestAnimationFrame(tick); return; } // a reel is open on top: save the battery
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
+    watchSpeed(raw);
     const time = clock.elapsedTime;
     const v = AR.velocity || 0;
     mouse.x = lerp(mouse.x, AR.mouse.x, 0.05);
@@ -246,7 +254,7 @@
 
     // reel glides to the section's spot
     const tp = targetPose();
-    for (const k of ["x", "y", "s", "rx", "ry"]) cur[k] = lerp(cur[k], tp[k], 0.06);
+    for (let i = 0; i < KEYS.length; i++) cur[KEYS[i]] = lerp(cur[KEYS[i]], tp[KEYS[i]], 0.06);
     spin += dt * (0.35 + Math.min(Math.abs(v) * 0.06, 3)) * (v < -0.2 ? -1 : 1);
     reel.position.set(cur.x + mouse.x * 0.4, cur.y + mouse.y * 0.3 + Math.sin(time * 0.8) * 0.12, 0);
     reel.scale.setScalar(cur.s * ent + 0.0001);
@@ -254,24 +262,28 @@
     front.rotation.z = back.rotation.z = rimRing.rotation.z = -spin;
     film.rotation.y = hub.rotation.y = spin;
 
-    // film strip waves through the scene, running out of the reel
-    const p = stripGeo.attributes.position.array;
-    for (let i = 0; i < p.length; i += 3) {
-      const x0 = stripBase[i], y0 = stripBase[i + 1];
-      const u = x0 / LEN + 0.5;
-      p[i] = x0;
-      p[i + 1] = y0 + Math.sin(x0 * 0.22 + time * 0.9) * 1.6 + Math.sin(x0 * 0.07 + time * 0.3) * 1.2 - 0.4;
-      p[i + 2] = Math.cos(x0 * 0.18 + time * 0.7) * 2.2 - 2.5 + u * 0.5;
+    // film strip waves through the scene, running out of the reel (hidden on phones, so skip the work there)
+    const isPhone = phone();
+    strip.visible = !isPhone; // too busy over text on a narrow screen
+    if (!isPhone) {
+      const p = stripGeo.attributes.position.array;
+      for (let i = 0; i < p.length; i += 3) {
+        const x0 = stripBase[i], y0 = stripBase[i + 1];
+        const u = x0 / LEN + 0.5;
+        p[i] = x0;
+        p[i + 1] = y0 + Math.sin(x0 * 0.22 + time * 0.9) * 1.6 + Math.sin(x0 * 0.07 + time * 0.3) * 1.2 - 0.4;
+        p[i + 2] = Math.cos(x0 * 0.18 + time * 0.7) * 2.2 - 2.5 + u * 0.5;
+      }
+      stripGeo.attributes.position.needsUpdate = true;
+      stripGeo.computeVertexNormals();
+      stripTex.offset.x -= dt * (0.05 + Math.min(Math.abs(v) * 0.01, 0.5));
+      strip.rotation.set(-0.35 + mouse.y * 0.1, 0, -0.18 + mouse.x * 0.05);
+      strip.position.set(0, cur.y * 0.3, 0);
+      strip.material.opacity = ent;
     }
-    stripGeo.attributes.position.needsUpdate = true;
-    stripGeo.computeVertexNormals();
-    stripTex.offset.x -= dt * (0.05 + Math.min(Math.abs(v) * 0.01, 0.5));
-    strip.rotation.set(-0.35 + mouse.y * 0.1, 0, -0.18 + mouse.x * 0.05);
-    strip.position.set(0, cur.y * 0.3, 0);
-    strip.material.opacity = ent;
-    strip.visible = !phone(); // too busy over text on a narrow screen
 
     // floaters bob, spin and drift against the mouse (parallax by depth)
+    const fs = (isPhone ? 0.45 : small() ? 0.6 : 1) * ent + 0.0001;
     floaters.forEach((m) => {
       const d = m.userData;
       const depth = 1 + d.base.z * -0.12;
@@ -280,7 +292,7 @@
       m.rotation.x += d.spin.x + v * 0.0006;
       m.rotation.y += d.spin.y + 0.004;
       m.rotation.z += d.spin.z;
-      m.scale.setScalar((phone() ? 0.45 : small() ? 0.6 : 1) * ent + 0.0001);
+      m.scale.setScalar(fs);
     });
 
     // dust drifts up, scroll pushes it
@@ -291,7 +303,7 @@
     glow.position.set(mouse.x * 8, mouse.y * 5, 6);
     const dark = document.body.classList.contains("theme-dark");
     glow.intensity = lerp(glow.intensity, dark ? 70 : 35, 0.05);
-    dustMat.color.lerp(dark ? new THREE.Color(0xe9d4bb) : new THREE.Color(0x8a6448), 0.05);
+    dustMat.color.lerp(dark ? DUST_DARK : DUST_LIGHT, 0.05);
 
     camera.position.x = mouse.x * 0.6;
     camera.position.y = mouse.y * 0.4;
@@ -299,14 +311,33 @@
     renderer.render(scene, camera);
     if (!RM) requestAnimationFrame(tick);
   }
+  // if the phone is struggling (under ~40 fps for a few seconds), render at a slightly lower resolution.
+  // Only ever steps down, so it can't flicker back and forth.
+  let frames = 0, slow = 0, warm = 0;
+  function watchSpeed(raw) {
+    if (warm < 3) { warm += raw; return; } // ignore the loading seconds
+    if (raw > 0.5 || quality <= 0.6) return; // tab switch or already lowest
+    frames++; if (raw > 1 / 40) slow++;
+    if (frames >= 120) {
+      if (slow / frames > 0.5) { quality -= 0.2; renderer.setPixelRatio(dpr()); renderer.setSize(innerWidth, innerHeight, false); }
+      frames = slow = 0;
+    }
+  }
+
   tick();
   if (RM) setInterval(() => requestAnimationFrame(tick), 500); // still frames, gently updated
 
+  // phones fire "resize" every time the address bar slides in or out while scrolling;
+  // rebuilding the canvas then causes a visible hitch, so only react to real size changes
+  const touch = matchMedia("(pointer: coarse)").matches;
+  let lastW = innerWidth, lastH = innerHeight;
   addEventListener("resize", () => {
+    measure();
+    if (touch && innerWidth === lastW && Math.abs(innerHeight - lastH) < 160) return;
+    lastW = innerWidth; lastH = innerHeight;
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, small() ? 1.5 : 2));
+    renderer.setPixelRatio(dpr());
     renderer.setSize(innerWidth, innerHeight, false);
-    measure();
   });
 })();

@@ -405,15 +405,21 @@
   const fab = $("#fab");
   let contactVisible = false;
   new IntersectionObserver(([en]) => { contactVisible = en.isIntersecting; onScroll(); }, { threshold: 0.15 }).observe($("#contact"));
+  // page height, kept up to date without measuring on every scroll event
+  let maxScroll = document.documentElement.scrollHeight - innerHeight, lastTc = "";
+  const remeasure = () => { maxScroll = document.documentElement.scrollHeight - innerHeight; };
+  if (window.ResizeObserver) new ResizeObserver(remeasure).observe(document.body);
+  addEventListener("resize", remeasure);
   function onScroll() {
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    const y = scrollY, max = maxScroll;
     const p = max > 0 ? y / max : 0;
     const now = performance.now();
     AR.velocity = lenis ? lenis.velocity : ((y - lastY) / Math.max(1, now - lastT)) * 16;
     nav.classList.toggle("is-scrolled", y > 40);
     nav.classList.toggle("is-hidden", y > lastY && y > 400 && !lb.open);
     navProg.style.transform = `scaleX(${p})`;
-    navTc.textContent = tc(p * 95);
+    const t = tc(p * 95);
+    if (t !== lastTc) { lastTc = t; navTc.textContent = t; }
     fab.classList.toggle("is-on", y > innerHeight * 0.85 && !contactVisible && !lb.open);
     lastY = y; lastT = now;
   }
@@ -652,18 +658,19 @@
       let raf = 0, lastStep = 0;
       const update = () => {
         raf = 0;
+        // measure everything first, then change styles (mixing the two makes the phone re-measure for every card)
         const tr = track.getBoundingClientRect(), mid = tr.left + tr.width / 2;
+        const centers = steps_.map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; });
+        const max = track.scrollWidth - track.clientWidth, sl = Math.abs(track.scrollLeft);
         let best = 0, bestD = 1e9;
         steps_.forEach((s, i) => {
-          const r = s.getBoundingClientRect();
-          const d = (r.left + r.width / 2 - mid) / tr.width; // -1 … 1
+          const d = (centers[i] - mid) / tr.width; // -1 … 1
           const a = Math.min(Math.abs(d), 1);
           s.style.transform = `perspective(900px) rotateY(${(-d * 32).toFixed(2)}deg) scale(${(1 - a * 0.1).toFixed(3)})`;
           s.style.opacity = (1 - a * 0.45).toFixed(3);
           if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
         });
-        const max = track.scrollWidth - track.clientWidth;
-        const p = max > 0 ? Math.abs(track.scrollLeft) / max : 0;
+        const p = max > 0 ? sl / max : 0;
         fill.style.transform = `scaleX(${((1 + p * (steps_.length - 1)) / steps_.length).toFixed(3)})`;
         if (best !== lastStep) { lastStep = best; if (navigator.vibrate && !FINE) navigator.vibrate(6); }
       };

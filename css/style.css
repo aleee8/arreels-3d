@@ -66,7 +66,7 @@ body.theme-dark em { color: var(--tan); }
 /* ---------- WebGL + grain ---------- */
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
 .grain {
-  position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: .06;
+  position: fixed; inset: -10%; z-index: 90; pointer-events: none; opacity: .06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 1s steps(6) infinite;
 }
@@ -179,8 +179,9 @@ section { position: relative; padding: clamp(90px, 14vh, 160px) var(--pad); }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 600 13px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--brown); margin-bottom: 22px; }
 body.theme-dark .eyebrow { color: var(--tan); }
 html[lang="ar"] .eyebrow { font-family: var(--font-body); letter-spacing: 0; font-size: 15px; }
-.eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 0 rgba(229, 72, 77, .6); animation: pulse 2s infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); } }
+.eyebrow .dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--rec); }
+.eyebrow .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(229, 72, 77, .6); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: 1; } 70% { transform: scale(4); opacity: 0; } 100% { transform: scale(1); opacity: 0; } }
 .section-head { max-width: 900px; margin-bottom: clamp(40px, 7vh, 80px); }
 .section-title { font: 400 clamp(48px, 8vw, 120px)/.92 var(--font-display); text-transform: uppercase; letter-spacing: -.005em; }
 html[lang="ar"] .section-title { font-weight: 900; text-transform: none; line-height: 1.15; }
@@ -468,8 +469,15 @@ html.lenis-stopped { overflow: hidden; }
   .process-pin { min-height: 0; padding-bottom: 50px; }
 }
 
+/* ---------- touch screens: lighter rendering ---------- */
+/* The cards are already 90% solid, so the background blur behind them is barely visible,
+   but over the moving 3D scene a phone has to redo it every frame. Skip it on touch screens. */
+@media (hover: none) {
+  .stat, .card, .chip { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .grain, .phone-heart, .scroll-hint span { animation: none; }
+  .grain, .phone-heart, .scroll-hint span, .eyebrow .dot::after { animation: none; }
   .about-text .wd { opacity: 1; }
 }
