@@ -13,7 +13,7 @@ window.SITE = {
     "ar": "عبد الرحمن رمضان"
   },
   "firstName": {
-    "en": "Abderahman",
+    "en": "Abdelrahman",
     "ar": "عبد الرحمن"
   },
   "location": {
