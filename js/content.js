@@ -9,7 +9,7 @@ window.SITE = {
   "instagram": "ar.reels1",
   "instagramPersonal": "abderahmanramadann",
   "ownerName": {
-    "en": "Abderahman Ramadan",
+    "en": "Abdelrahman Ramadan",
     "ar": "عبد الرحمن رمضان"
   },
   "firstName": {
