@@ -366,6 +366,14 @@ window.SITE = {
       "en": "Hover to preview. Tap any reel to watch it with sound.",
       "ar": "مرّر المؤشر للمعاينة، واضغط على أي ريل لمشاهدته بالصوت."
     },
+    "processSwipe": {
+      "en": "Swipe to see every step →",
+      "ar": "اسحب لترى كل خطوة ←"
+    },
+    "lbSwipe": {
+      "en": "Swipe ← → for more · swipe down to close",
+      "ar": "اسحب ← → للمزيد · اسحب للأسفل للإغلاق"
+    },
     "workHintTouch": {
       "en": "Swipe to spin. Tap any reel to watch it with sound.",
       "ar": "اسحب لتدوير الريلز، واضغط على أي ريل لمشاهدته بالصوت."

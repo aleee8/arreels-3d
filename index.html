@@ -26,10 +26,16 @@
   <link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png?v=1" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+  <!-- "Add to Home Screen" opens it full screen like an app -->
+  <link rel="manifest" href="manifest.webmanifest?v=1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ARreels">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body class="is-loading">
 
@@ -150,6 +156,7 @@
           <h2 class="section-title split" data-t="processTitle"></h2>
         </div>
         <div class="filmline"><i id="filmFill"></i></div>
+        <p class="process-swipe" data-t="processSwipe"></p>
         <div class="process-track" id="processTrack"></div>
       </div>
     </section>
@@ -182,6 +189,9 @@
     </section>
   </main>
 
+  <!-- phones: WhatsApp button that follows you down the page -->
+  <a class="fab wa-link" id="fab" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="fab-ping" aria-hidden="true"></span><span class="fab-ico" data-icon="wa"></span></a>
+
   <!-- ============ lightbox ============ -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <button class="lb-close round magnetic" id="lbClose" type="button" aria-label="Close">✕</button>
@@ -189,14 +199,15 @@
     <div class="lb-stage" id="lbStage"></div>
     <button class="lb-nav lb-next round magnetic" id="lbNext" type="button" aria-label="Next">→</button>
     <div class="lb-meta" id="lbMeta"></div>
+    <p class="lb-hint" id="lbHint" data-t="lbSwipe" aria-hidden="true"></p>
   </div>
 
   <!-- libraries (the page still works without them, just with fewer animations) -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="js/content.js?v=7"></script>
-  <script src="js/main.js?v=7"></script>
-  <script src="js/scene.js?v=7"></script>
+  <script src="js/content.js?v=8"></script>
+  <script src="js/main.js?v=8"></script>
+  <script src="js/scene.js?v=8"></script>
 </body>
 </html>

@@ -10,6 +10,9 @@
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const ANIM = !!(gsap && ST) && !RM;
+  // "data saver" or a slow connection: show reel pictures, don't auto-download previews
+  const NET = navigator.connection || {};
+  const SAVE = !!(NET.saveData || /(^|-)2g$/.test(NET.effectiveType || ""));
   if (ANIM) gsap.registerPlugin(ST);
 
   // shared with scene.js
@@ -154,7 +157,12 @@
   const cards = $$(".reel", ring);
   const N = cards.length || 1;
   const STEP = 360 / N;
-  let hoverRing = false, radius = 300, angle = 0, vel = 0, snap = 0, dragging = false, front = -1, lastInteract = 0, workVisible = false;
+  let hoverRing = false, radius = 300, angle = 0, vel = 0, snap = 0, dragging = false, front = -1, lastInteract = 0, workVisible = false, lastUser = 0;
+  // the front reel's preview only downloads and plays while the reels are on screen
+  const playFront = () => cards.forEach((c, j) => {
+    const v = $("video", c);
+    if (j === front && workVisible && !lb.open && !SAVE) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+  });
 
   function layoutRing() {
     const cw = ring.offsetWidth || 240;
@@ -166,12 +174,12 @@
 
   function setFront(i) {
     if (i === front) return;
+    const was = front;
     front = i;
-    cards.forEach((c, j) => {
-      const v = $("video", c);
-      c.classList.toggle("is-front", j === i);
-      if (j === i) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
-    });
+    cards.forEach((c, j) => c.classList.toggle("is-front", j === i));
+    playFront();
+    // a tiny tick under the finger when a reel lands in front (Android; iPhones don't allow it)
+    if (!FINE && was !== -1 && navigator.vibrate && performance.now() - lastUser < 1500) navigator.vibrate(8);
     const r = reels[i] || {};
     $("#ringCount").textContent = `${pad2(i + 1)} / ${pad2(N)}`;
     $("#ringTitle").textContent = t(r.title);
@@ -204,7 +212,7 @@
   stage.addEventListener("pointerleave", () => { hoverRing = false; lastInteract = performance.now(); });
   let downX = 0, lastX = 0, moved = 0, downTarget = null;
   stage.addEventListener("pointerdown", (e) => {
-    dragging = true; downX = lastX = e.clientX; moved = 0; vel = 0; lastInteract = performance.now();
+    dragging = true; downX = lastX = e.clientX; moved = 0; vel = 0; lastInteract = lastUser = performance.now();
     downTarget = e.target.closest(".reel");
     stage.setPointerCapture(e.pointerId);
   });
@@ -215,6 +223,7 @@
     moved = Math.max(moved, Math.abs(e.clientX - downX));
     angle += dx * 0.28;
     vel = dx * 0.28;
+    lastUser = performance.now();
   });
   const endDrag = (e) => {
     if (!dragging) return;
@@ -228,10 +237,16 @@
   };
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
-  const nudge = (dir) => { vel = 0; snap = Math.round(angle / STEP) * STEP + dir * STEP; lastInteract = performance.now(); };
+  const nudge = (dir) => { vel = 0; snap = Math.round(angle / STEP) * STEP + dir * STEP; lastInteract = lastUser = performance.now(); };
   $("#ringPrev").addEventListener("click", () => nudge(AR_ ? -1 : 1));
   $("#ringNext").addEventListener("click", () => nudge(AR_ ? 1 : -1));
-  new IntersectionObserver(([en]) => (workVisible = en.isIntersecting), { threshold: 0.35 }).observe($("#work"));
+  new IntersectionObserver(([en]) => { workVisible = en.isIntersecting; playFront(); }, { threshold: 0.2 }).observe($("#work"));
+  // the showreel in the hero phone also rests when it's off screen
+  let heroVisible = true;
+  new IntersectionObserver(([en]) => {
+    heroVisible = en.isIntersecting;
+    if (heroVisible && !lb.open) heroVideo.play().catch(() => {}); else heroVideo.pause();
+  }).observe($("#heroStage"));
 
   /* ---------------------------------------------------------------- lightbox */
   const lb = { el: $("#lightbox"), open: false, i: 0 };
@@ -250,7 +265,14 @@
     lb.el.classList.add("is-open");
     lb.el.setAttribute("aria-hidden", "false");
     lb.open = true;
+    AR.paused = true; // the 3D scene rests while a reel is playing
+    document.body.classList.add("lb-open");
     lenis && lenis.stop();
+    if (ANIM) gsap.set("#lbStage", { x: 0, rotateY: 0, opacity: 1 });
+    if (!FINE) { // show the swipe hint the first two times
+      const n = +(localStorage.getItem("arreels3d-lbhint") || 0);
+      if (n < 2) { localStorage.setItem("arreels3d-lbhint", n + 1); $("#lbHint").classList.add("is-on"); setTimeout(() => $("#lbHint").classList.remove("is-on"), 3200); }
+    }
     if (ANIM) {
       gsap.fromTo(lb.el, { clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)`, duration: 0.8, ease: "expo.inOut" });
       gsap.fromTo("#lbStage", { scale: 0.82, rotateX: 14, y: 40 }, { scale: 1, rotateX: 0, y: 0, duration: 1, ease: "expo.out", delay: 0.2 });
@@ -264,8 +286,10 @@
       lb.el.setAttribute("aria-hidden", "true");
       $("#lbStage").innerHTML = "";
       lb.open = false;
+      AR.paused = false;
+      document.body.classList.remove("lb-open");
       front = -1; // restart the front card's preview
-      heroVideo.play().catch(() => {});
+      if (heroVisible) heroVideo.play().catch(() => {});
       lenis && lenis.start();
     };
     const v = $("#lbStage video");
@@ -292,6 +316,36 @@
     if (e.key === "ArrowRight") stepLightbox(AR_ ? -1 : 1);
     if (e.key === "ArrowLeft") stepLightbox(AR_ ? 1 : -1);
   });
+
+  // touch: the reel follows your finger; swipe sideways for the next one, swipe down to close
+  {
+    const st = $("#lbStage");
+    const put = (o) => (ANIM ? gsap.set(st, o) : null);
+    let sx = 0, sy = 0, dx = 0, dy = 0, on = false, axis = null;
+    lb.el.addEventListener("touchstart", (e) => {
+      if (!lb.open || e.touches.length !== 1 || e.target.closest("button")) return;
+      const p = e.touches[0], v = $("video", st), r = v && v.getBoundingClientRect();
+      if (r && p.clientY > r.bottom - 70 && p.clientY < r.bottom + 10) return; // leave the video's seek bar alone
+      on = true; axis = null; sx = p.clientX; sy = p.clientY; dx = dy = 0;
+    }, { passive: true });
+    lb.el.addEventListener("touchmove", (e) => {
+      if (!on) return;
+      const p = e.touches[0];
+      dx = p.clientX - sx; dy = p.clientY - sy;
+      if (!axis && Math.hypot(dx, dy) > 10) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (axis === "x") put({ x: dx, rotateY: dx * 0.05, opacity: 1 - Math.min(Math.abs(dx) / 600, 0.5) });
+      if (axis === "y") put({ y: Math.max(dy, dy * 0.2), scale: 1 - Math.min(Math.max(dy, 0) / 1400, 0.25) });
+    }, { passive: true });
+    const end = () => {
+      if (!on) return;
+      on = false;
+      if (axis === "x" && Math.abs(dx) > 60) { stepLightbox((dx < 0 ? 1 : -1) * (AR_ ? -1 : 1)); if (ANIM) gsap.set(st, { rotateY: 0 }); }
+      else if (axis === "y" && dy > 110) closeLightbox();
+      else if (ANIM) gsap.to(st, { x: 0, y: 0, rotateY: 0, scale: 1, opacity: 1, duration: 0.5, ease: "expo.out" });
+    };
+    lb.el.addEventListener("touchend", end);
+    lb.el.addEventListener("touchcancel", end);
+  }
 
   /* ---------------------------------------------------------------- smooth scroll */
   let lenis = null;
@@ -323,6 +377,10 @@
     return [h, m, s, f].map(pad2).join(":");
   };
   let lastY = scrollY, lastT = performance.now();
+  // floating WhatsApp button (phones): appears after the hero, steps aside at the contact section
+  const fab = $("#fab");
+  let contactVisible = false;
+  new IntersectionObserver(([en]) => { contactVisible = en.isIntersecting; onScroll(); }, { threshold: 0.15 }).observe($("#contact"));
   function onScroll() {
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? y / max : 0;
@@ -332,6 +390,7 @@
     nav.classList.toggle("is-hidden", y > lastY && y > 400 && !lb.open);
     navProg.style.transform = `scaleX(${p})`;
     navTc.textContent = tc(p * 95);
+    fab.classList.toggle("is-on", y > innerHeight * 0.85 && !contactVisible && !lb.open);
     lastY = y; lastT = now;
   }
   addEventListener("scroll", onScroll, { passive: true });
@@ -359,11 +418,39 @@
   /* ---------------------------------------------------------------- cursor */
   const cursor = $("#cursor"), ring_ = $(".cursor-ring"), dot = $(".cursor-dot"), label = $("#cursorLabel");
   let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+  let gyro = false;
   addEventListener("pointermove", (e) => {
     mx = e.clientX; my = e.clientY;
+    if (gyro) return; // tilting the phone drives the 3D instead
     AR.mouse.x = (mx / innerWidth) * 2 - 1;
     AR.mouse.y = -(my / innerHeight) * 2 + 1;
   }, { passive: true });
+
+  /* phones: tilt the phone to move the 3D reel and the hero phone (iPhone asks once, on the first tap) */
+  const DOE = window.DeviceOrientationEvent;
+  if (!FINE && !RM && DOE) {
+    let base = null;
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    const onTilt = (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      gyro = true;
+      const land = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0) === 90;
+      const lr = land ? e.beta : e.gamma, fb = land ? e.gamma : e.beta;
+      if (base === null) base = fb;
+      base += (fb - base) * 0.004; // slowly re-centres to however they hold the phone
+      AR.mouse.x = clamp(lr / 28);
+      AR.mouse.y = clamp(-(fb - base) / 22);
+    };
+    const start = () => addEventListener("deviceorientation", onTilt);
+    if (typeof DOE.requestPermission === "function") {
+      const ask = (e) => {
+        if (e.target.closest("a, button, video, .reel, #ringStage")) return;
+        removeEventListener("touchend", ask);
+        DOE.requestPermission().then((s) => s === "granted" && start()).catch(() => {});
+      };
+      addEventListener("touchend", ask, { passive: true });
+    } else start();
+  }
   if (FINE) {
     document.body.classList.add("has-cursor");
     const loop = () => {
@@ -401,6 +488,26 @@
         gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)" });
       });
     });
+  }
+
+  /* ---------------------------------------------------------------- touch press feedback */
+  // no hover on phones, so things squash a little under the finger and spring back
+  if (!FINE && ANIM) {
+    const PRESS = ".btn, .round, .lang, .fab, .card, .stat, .about-tags span, .logo";
+    let held = null;
+    const release = () => {
+      if (!held) return;
+      gsap.to(held, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.45)", overwrite: "auto" });
+      held = null;
+    };
+    addEventListener("pointerdown", (e) => {
+      const el = e.target.closest(PRESS);
+      if (!el) return;
+      held = el;
+      const big = el.matches(".card, .step, .stat");
+      gsap.to(el, { scale: big ? 0.975 : 0.93, duration: 0.14, ease: "power2.out", overwrite: "auto" });
+    }, { passive: true });
+    ["pointerup", "pointercancel"].forEach((ev) => addEventListener(ev, release, { passive: true }));
   }
 
   /* ---------------------------------------------------------------- hero phone tilt */
@@ -514,8 +621,38 @@
       });
     });
     mm.add("(max-width: 900px)", () => {
-      $$(".step").forEach((s) => gsap.from(s, { y: 60, rotateX: -20, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: s, start: "top 88%" } }));
-      gsap.fromTo("#filmFill", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: "#processTrack", start: "top 80%", end: "bottom 60%", scrub: true } });
+      // phones: the steps are a swipeable 3D carousel; the film line fills as you swipe
+      const track = $("#processTrack"), steps_ = $$(".step", track), fill = $("#filmFill");
+      gsap.from(track, { x: AR_ ? -90 : 90, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: track, start: "top 88%" } });
+      gsap.from(".process-swipe", { opacity: 0, y: 14, duration: 0.8, ease: "expo.out", scrollTrigger: { trigger: track, start: "top 88%" } });
+      let raf = 0, lastStep = 0;
+      const update = () => {
+        raf = 0;
+        const tr = track.getBoundingClientRect(), mid = tr.left + tr.width / 2;
+        let best = 0, bestD = 1e9;
+        steps_.forEach((s, i) => {
+          const r = s.getBoundingClientRect();
+          const d = (r.left + r.width / 2 - mid) / tr.width; // -1 … 1
+          const a = Math.min(Math.abs(d), 1);
+          s.style.transform = `perspective(900px) rotateY(${(-d * 32).toFixed(2)}deg) scale(${(1 - a * 0.1).toFixed(3)})`;
+          s.style.opacity = (1 - a * 0.45).toFixed(3);
+          if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
+        });
+        const max = track.scrollWidth - track.clientWidth;
+        const p = max > 0 ? Math.abs(track.scrollLeft) / max : 0;
+        fill.style.transform = `scaleX(${((1 + p * (steps_.length - 1)) / steps_.length).toFixed(3)})`;
+        if (best !== lastStep) { lastStep = best; if (navigator.vibrate && !FINE) navigator.vibrate(6); }
+      };
+      const onSwipe = () => { if (!raf) raf = requestAnimationFrame(update); };
+      track.addEventListener("scroll", onSwipe, { passive: true });
+      addEventListener("resize", onSwipe);
+      update();
+      return () => { // back to a wide screen: undo
+        track.removeEventListener("scroll", onSwipe);
+        removeEventListener("resize", onSwipe);
+        steps_.forEach((s) => { s.style.transform = ""; s.style.opacity = ""; });
+        fill.style.transform = "";
+      };
     });
 
     // about: words light up as you read, giant AR drifts

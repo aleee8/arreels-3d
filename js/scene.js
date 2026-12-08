@@ -235,6 +235,7 @@
 
   function tick() {
     if (!running) return;
+    if (AR.paused) { clock.getDelta(); if (!RM) requestAnimationFrame(tick); return; } // a reel is open on top: save the battery
     const dt = Math.min(clock.getDelta(), 0.05);
     const time = clock.elapsedTime;
     const v = AR.velocity || 0;

@@ -417,6 +417,52 @@ html[lang="ar"] .contact-title { font-weight: 900; text-transform: none; line-he
   .chip-badge span { font-size: 10px; }
   .chip-badge { right: -12%; } .chip-rec { left: -12%; } .chip-cut { right: -8%; }
   .contact-title { font-size: clamp(40px, 12.5vw, 80px); }
+
+  /* shorter hero: the reels show up sooner */
+  .hero { min-height: 0; gap: 4px; padding-top: 92px; padding-bottom: 36px; }
+  .hero-title { margin: 4px 0 18px; }
+  .hero-lede { font-size: 16px; margin-bottom: 22px; }
+  .hero-ctas { gap: 10px; }
+  .hero-stage { height: 440px; }
+  .phone { width: min(200px, 52vw); }
+  .marquees { padding: 40px 0 70px; }
+}
+
+/* floating WhatsApp button (phones and tablets) */
+.fab {
+  position: fixed; z-index: 120; bottom: calc(18px + env(safe-area-inset-bottom)); inset-inline-end: 18px;
+  width: 58px; height: 58px; border-radius: 50%; display: none; place-items: center;
+  background: var(--wa); color: #06220f; box-shadow: 0 14px 30px -10px rgba(37, 211, 102, .8), 0 4px 12px rgba(0, 0, 0, .18);
+  transform: scale(0) rotate(-90deg); opacity: 0; pointer-events: none;
+  transition: transform .5s cubic-bezier(.175, .885, .32, 1.275), opacity .25s;
+}
+.fab.is-on { transform: none; opacity: 1; pointer-events: auto; }
+.fab-ico svg { width: 28px; height: 28px; display: block; }
+.fab-ping { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--wa); animation: ping 2.4s var(--ease) infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+@media (max-width: 900px) { .fab { display: grid; } }
+
+/* lightbox swipe hint (touch) */
+.lb-hint {
+  position: absolute; left: 50%; top: calc(22px + env(safe-area-inset-top)); transform: translate(-50%, -12px); opacity: 0;
+  padding: 9px 16px; border-radius: 99px; background: rgba(243, 236, 225, .14); color: var(--cream);
+  font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; transition: opacity .4s, transform .5s var(--ease);
+}
+.lb-hint.is-on { opacity: 1; transform: translate(-50%, 0); }
+.lightbox { overscroll-behavior: contain; }
+html.lenis-stopped { overflow: hidden; }
+
+/* swipeable "how it works" steps */
+.process-swipe { display: none; }
+@media (max-width: 900px) {
+  .process-track {
+    flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px;
+    margin: 0 calc(var(--pad) * -1); padding: 8px var(--pad) 26px; scrollbar-width: none; overscroll-behavior-x: contain; will-change: auto;
+  }
+  .process-track::-webkit-scrollbar { display: none; }
+  .step { flex: 0 0 84%; min-height: 290px; scroll-snap-align: center; transform-origin: 50% 50%; }
+  .process-swipe { display: block; margin: -22px 0 14px; color: var(--tan); font: 600 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .process-pin { min-height: 0; padding-bottom: 50px; }
 }
 
 /* ---------- reduced motion ---------- */
