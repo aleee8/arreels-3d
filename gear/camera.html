@@ -3979,7 +3979,7 @@ function hold() {
     if (hovering || drag) return hold();
     touring = !still.matches;
     run();
-  }, 12000);
+  }, 6000);
 }
 const follow = (from, to, dt, seconds) => to + (from - to) * Math.exp(-dt / seconds);
 const svgs = [...stage.querySelectorAll("svg")];
@@ -4098,11 +4098,6 @@ stage.addEventListener("keydown", (e) => {
   tell();
   run();
 });
-// turn to a heading the short way round
-function faceTo(yaw) {
-  const d = ((((yaw - target.yaw) % 360) + 540) % 360) - 180;
-  target.yaw += d;
-}
 window.gear = {
   toggle(channel) {
     hold();
@@ -4113,7 +4108,7 @@ window.gear = {
       if (f.step) target[channel] += f.step;
       else target[channel] = target[channel] === f.values[1] ? f.values[0] : f.values[1];
       // the screen and dials read best when the camera faces them
-      if (channel === "screen") { faceTo(-150); target.pitch = 16; if (target.apart > 0.5) target.apart = 0; }
+      if (channel === "screen") { target.yaw = -150; target.pitch = 16; if (target.apart > 0.5) target.apart = 0; }
       if (channel === "focus" || channel === "zoom") { if (target.apart > 0.5) target.apart = 0; }
     }
     tell();
