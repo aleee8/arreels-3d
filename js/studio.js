@@ -356,7 +356,9 @@
       const ctx = c.getContext("2d");
       const stream = c.captureStream(30);
       try { const src = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); } catch (e) { /* no sound track: fine */ }
-      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3000000, audioBitsPerSecond: 128000 });
+      // quality: 3 Mbps, but lower for long videos so every file stays under ~20 MB (the host's limit is 25 MB a file)
+      const vbps = Math.max(700000, Math.min(3000000, Math.floor((20 * 8 * 1048576) / Math.max(1, v.duration)) - 128000));
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: 128000 });
       const chunks = []; rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
       let cover = null, stopped = false, frames = 0;
       const grabCover = () => new Promise((r) => c.toBlob((b) => r(b), "image/jpeg", 0.82));
@@ -482,7 +484,7 @@
       lockSheet(s, true); $(".st-x", s).disabled = true;
       progress(s, "Making the video smaller… 0%", 0);
       picker.run((p) => progress(s, `Making the video smaller… ${Math.round(p * 100)}%`, p)).then(async ({ video, cover }) => {
-        if (video.size > 95 * 1048576) throw new Error("The video is still too big. Try a shorter one.");
+        if (video.size > 24 * 1048576) throw new Error("The video is too long for the site (max about 3 minutes). Trim it and try again.");
         const base = slug(isHero ? "showreel" : (meta || r).title.en || (meta || r).title.ar);
         const vPath = `assets/videos/${base}.mp4`, cPath = `assets/images/${base}.jpg`;
         const files = [{ path: vPath, blob: video }, { path: cPath, blob: cover }];

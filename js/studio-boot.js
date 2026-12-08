@@ -10,7 +10,7 @@
   } catch (e) { /* ignore */ }
   document.addEventListener("DOMContentLoaded", () => {
     const sc = document.createElement("script");
-    sc.src = "js/studio.js?v=3";
+    sc.src = "js/studio.js?v=4";
     document.body.append(sc);
   });
 })();
