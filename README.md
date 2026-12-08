@@ -31,7 +31,7 @@ in `assets/`. After changing a CSS/JS file, bump `?v=N` in `index.html` so brows
 load the new version.
 
 ## Studio (private editor)
-Open **https://aleee8.github.io/arreels-3d/studio/** and enter the password. The page is the real
+Open **https://arreels.pages.dev/studio/** and enter the password. The page is the real
 site, plus a bar at the bottom:
 - **✎ Edit**: tap any text (headlines, prices, steps, numbers, about) to change it in English and Arabic.
 - **＋ Reel / 🎞 Reels**: add a reel from the phone's Photos, or rename, move, replace or delete reels.
