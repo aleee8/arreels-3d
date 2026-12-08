@@ -155,6 +155,22 @@ window.SITE = {
         "en": "Fashion",
         "ar": "أزياء"
       }
+    },
+    {
+      "video": "assets/videos/collaboration-mxevqjnr.mp4",
+      "cover": "assets/images/collaboration-mxevqjnr.jpg",
+      "title": {
+        "en": "Collaboration",
+        "ar": ""
+      },
+      "client": {
+        "en": "Masri garage",
+        "ar": ""
+      },
+      "category": {
+        "en": "",
+        "ar": ""
+      }
     }
   ],
   "services": [
