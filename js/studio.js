@@ -26,7 +26,7 @@
   meta.name = "robots"; meta.content = "noindex, nofollow";
   document.head.append(meta);
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "css/studio.css?v=1";
+  css.rel = "stylesheet"; css.href = "css/studio.css?v=2";
   document.head.append(css);
 
   let token = null;
@@ -256,13 +256,13 @@
     if ((el = t.closest(".stat"))) { const i = idx(el, ".stat"); return { el, title: `Number ${i + 1}`, reload: true, fields: [
       { type: "text", label: "Number (like 100K+)", path: ["stats", i, "value"] },
       { type: "i18n", label: "Label", path: ["stats", i, "label"] }] }; }
-    if ((el = t.closest(".bts-card"))) { const i = idx(el, ".bts-card"); return { el, title: `Clip ${i + 1}`, reload: true, fields: [
-      { type: "i18n", label: "Caption", path: ["about", "bts", i, "caption"] }] }; }
+    if ((el = t.closest(".bts-card"))) { const i = el.classList.contains("bts-empty") ? -1 : idx(el, ".bts-card"); return { el, open: () => openBts(i) }; }
     if ((el = t.closest("#aboutText"))) return { el, title: "About text", reload: true, fields: [
       { type: "paras", label: "Text (leave an empty line between paragraphs)", path: ["about", "text"] }] };
     if ((el = t.closest(".owner-first"))) return { el, title: "First name", reload: true, fields: [{ type: "i18n", label: "First name", path: ["firstName"] }] };
     if ((el = t.closest(".owner-name, .owner-loc"))) return { el, title: "Name & place", reload: true, fields: [
       { type: "i18n", label: "Full name", path: ["ownerName"] }, { type: "i18n", label: "Location", path: ["location"] }] };
+    if ((el = t.closest("#aboutPhoto"))) return { el, open: openPhoto };
     if ((el = t.closest("[data-html]"))) return { el, title: "Headline", reload: true, fields: [
       { type: "rich", label: "Headline", path: ["wording", el.dataset.html], hint: "Put *stars* around words to make them brown. A new line makes a line break." }] };
     if ((el = t.closest("[data-t]"))) { const k = el.dataset.t; return { el, title: "Text", live: true, fields: [
@@ -270,7 +270,7 @@
     return null;
   }
   const W = (k) => L(site.wording && site.wording[k]);
-  const EDITABLE = "[data-t], [data-html], .card, .step, .stat, .bts-card, #heroBadge, #phone, #aboutText, .owner-first, .owner-name, .owner-loc";
+  const EDITABLE = "[data-t], [data-html], .card, .step, .stat, .bts-card, #aboutPhoto, #heroBadge, #phone, #aboutText, .owner-first, .owner-name, .owner-loc";
 
   // rich headline <-> simple text with *stars*
   const richToText = (h) => { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/&nbsp;/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?em>/gi, "*"); return d.textContent; };
@@ -303,6 +303,7 @@
 
   function openEditor(target) {
     if (target.video) return openVideo(target.video);
+    if (target.open) return target.open();
     const s = sheet(target.title, `<form class="st-form">${target.fields.map(fieldHTML).join("")}
         <div class="st-actions"><button class="st-btn" type="button" data-cancel>Cancel</button><button class="st-btn st-primary" type="submit">Save &amp; publish</button></div></form>`);
     const form = $("form", s);
@@ -341,7 +342,8 @@
     });
   }
   // Plays the video once (in real time) onto a 720p canvas and records it as an MP4. Must start from a tap.
-  function shrinkVideo(v, onProg) {
+  function shrinkVideo(v, onProg, opts = {}) {
+    const len = Math.min(v.duration || 1, opts.maxSec || Infinity); // only the first maxSec seconds are kept
     const mime = pickMime();
     if (!mime) return Promise.reject(new Error("This browser can't convert videos. Use Safari on iPhone or the latest Chrome."));
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -357,10 +359,11 @@
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const ctx = c.getContext("2d");
       const stream = c.captureStream(30);
-      try { const src = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); } catch (e) { /* no sound track: fine */ }
+      if (opts.audio !== false) try { const src = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); } catch (e) { /* no sound track: fine */ }
+      else v.muted = true;
       // quality: 3 Mbps, but lower for long videos so every file stays under ~20 MB (the host's limit is 25 MB a file)
-      const vbps = Math.max(700000, Math.min(3000000, Math.floor((20 * 8 * 1048576) / Math.max(1, v.duration)) - 128000));
-      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: 128000 });
+      const vbps = Math.max(700000, Math.min(3000000, Math.floor((20 * 8 * 1048576) / Math.max(1, len)) - 128000));
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, ...(opts.audio !== false ? { audioBitsPerSecond: 128000 } : {}) });
       const chunks = []; rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
       let cover = null, stopped = false, frames = 0;
       const grabCover = () => new Promise((r) => c.toBlob((b) => r(b), "image/jpeg", 0.82));
@@ -368,7 +371,7 @@
         if (stopped) return;
         ctx.drawImage(v, 0, 0, w, h);
         frames++;
-        if (!cover && v.currentTime >= Math.min(1, v.duration / 3)) { cover = "pending"; grabCover().then((b) => (cover = b)); }
+        if (!cover && v.currentTime >= Math.min(1, len / 3)) { cover = "pending"; grabCover().then((b) => (cover = b)); }
         v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw);
       };
       const done = new Promise((res, rej) => {
@@ -387,14 +390,15 @@
       draw();
       await v.play();
       let last = -1, still = 0;
-      while (!v.ended) {
-        await wait(400);
-        onProg && onProg(Math.min(1, v.currentTime / (v.duration || 1)));
+      while (!v.ended && v.currentTime < len) {
+        await wait(opts.maxSec ? 120 : 400);
+        onProg && onProg(Math.min(1, v.currentTime / len));
         if (v.currentTime === last && !document.hidden) { if (++still > 25) throw fail("The video stopped playing. Try again and keep this page open."); } else still = 0;
         last = v.currentTime;
         // the phone is too busy (or the page isn't on screen): the result would be choppy, so stop and say so
         if (v.currentTime > 3 && frames / v.currentTime < 12) throw fail("The phone couldn't keep up, so the video would look choppy. Close other apps, keep this page on screen and try again.");
       }
+      if (!v.ended) v.pause();
       ctx.drawImage(v, 0, 0, w, h);
       await wait(250);
       stopped = true; rec.stop();
@@ -410,7 +414,7 @@
   const usedElsewhere = (path) => JSON.stringify(site).split(JSON.stringify(path)).length > 1;
 
   // the common "pick a video, then convert & publish" block
-  function videoPicker(s, onReady) {
+  function videoPicker(s, onReady, opts = {}) {
     const zone = $(".st-pick", s), box = $(".st-preview", s), info = $(".st-vinfo", s);
     const input = $("input[type=file]", s);
     let v = null, file = null;
@@ -423,7 +427,8 @@
         v = await loadVideo(file, box);
         box.classList.add("is-on");
         info.textContent = `${file.name} · ${fmt(v.duration)} · ${(file.size / 1048576).toFixed(0)} MB`;
-        if (v.duration > 180) info.textContent += " · long video: converting takes as long as the video";
+        if (opts.maxSec && v.duration > opts.maxSec) info.textContent += ` · only the first ${opts.maxSec} seconds will be used`;
+        else if (v.duration > 180) info.textContent += " · long video: converting takes as long as the video";
         onReady(true);
       } catch (x) { info.textContent = x.message; onReady(false); }
     };
@@ -431,7 +436,7 @@
       // call from the button tap
       run(onProg) {
         if (!v) return Promise.reject(new Error("Pick a video first."));
-        const small = /\.mp4$/i.test(file.name) && file.size < 15 * 1048576 && Math.min(v.videoWidth, v.videoHeight) <= 1080;
+        const small = /\.mp4$/i.test(file.name) && file.size < 15 * 1048576 && Math.min(v.videoWidth, v.videoHeight) <= 1080 && (!opts.maxSec || v.duration <= opts.maxSec + 0.5);
         if (small) { // already web-sized: upload as it is, only make a picture
           v.muted = true; v.currentTime = Math.min(1, v.duration / 3);
           return new Promise((r) => v.addEventListener("seeked", r, { once: true })).then(() => {
@@ -441,7 +446,7 @@
             return new Promise((r) => c.toBlob((b) => r({ video: file, cover: b }), "image/jpeg", 0.82));
           });
         }
-        return shrinkVideo(v, onProg);
+        return shrinkVideo(v, onProg, opts);
       },
     };
   }
@@ -559,6 +564,161 @@
       { type: "i18n", label: "Client", path: ["reels", i, "client"] }] });
   }
 
+  /* ------------------------------------------------------------------ behind-the-scenes clips (about.bts) */
+  const BTS_MAX = 15; // seconds kept from each clip (they loop silently on the site)
+  const btsList = () => { site.about = site.about || {}; site.about.bts = (site.about.bts || []).filter((b) => b && (b.video || b.photo)); return site.about.bts; };
+  function openBts(focus = -1) {
+    const list = btsList();
+    const s = sheet("Behind the scenes", `<button type="button" class="st-btn st-primary st-add">＋ Add a clip</button>
+      <p class="st-hint">Short clips from your shoots. They play on a loop without sound; only the first ${BTS_MAX} seconds of each are used.</p>
+      <ol class="st-reels">${list.map((b, i) => `<li data-i="${i}"${i === focus ? ' class="is-focus"' : ""}>
+          <img src="${esc(b.photo || "")}" alt="" loading="lazy">
+          <div class="st-reel-txt"><b>${esc(L(b.caption) || "No caption")}</b><span>Clip ${i + 1}</span></div>
+          <div class="st-reel-btns">
+            <button type="button" data-a="up" aria-label="Move up"${i === 0 ? " disabled" : ""}>↑</button>
+            <button type="button" data-a="down" aria-label="Move down"${i === list.length - 1 ? " disabled" : ""}>↓</button>
+            <button type="button" data-a="text">Caption</button>
+            <button type="button" data-a="video">Video</button>
+            <button type="button" data-a="del" class="st-danger" aria-label="Delete">✕</button>
+          </div></li>`).join("")}</ol>`, { wide: true });
+    $(".st-add", s).onclick = () => openBtsVideo(-1);
+    const f = $(".is-focus", s); if (f) setTimeout(() => f.scrollIntoView({ block: "center", behavior: "smooth" }), 350);
+    $$(".st-reels button", s).forEach((b) => (b.onclick = async () => {
+      const i = +b.closest("li").dataset.i, a = b.dataset.a;
+      if (a === "text") return openEditor({ title: `Clip ${i + 1}`, reload: true, fields: [{ type: "i18n", label: "Caption", path: ["about", "bts", i, "caption"] }] });
+      if (a === "video") return openBtsVideo(i);
+      const before = clone(site);
+      const L2 = btsList();
+      let files = [], msg = "";
+      if (a === "up" || a === "down") { const j = a === "up" ? i - 1 : i + 1; [L2[i], L2[j]] = [L2[j], L2[i]]; msg = "Studio: reorder behind-the-scenes clips"; }
+      if (a === "del") {
+        if (!confirmInline(b)) return;
+        const [gone] = L2.splice(i, 1);
+        [gone.video, gone.photo].filter((p) => p && p.startsWith("assets/") && !usedElsewhere(p)).forEach((p) => files.push({ path: p, remove: true }));
+        msg = "Studio: delete a behind-the-scenes clip";
+      }
+      lockSheet(s, true);
+      try { await saveSite(msg, files); lockSheet(s, false); closeSheet(); setTimeout(reloadHere, 400); }
+      catch (x) { site = before; lockSheet(s, false); toast(esc(x.message), "bad"); }
+    }));
+  }
+  // add a clip (i = -1) or replace the video of clip i
+  function openBtsVideo(which) {
+    const isNew = which < 0;
+    const old = isNew ? null : btsList()[which];
+    const fields = [{ type: "i18n", label: "Caption (like “Studio shoot”)", path: ["_new", "caption"] }];
+    site._new = { caption: clone((old && old.caption) || { en: "", ar: "" }) };
+    const s = sheet(isNew ? "Add a clip" : "Replace this clip", `<form class="st-form">${pickBlock}${isNew ? fields.map(fieldHTML).join("") : ""}
+        ${isNew ? `<div class="st-field"><label class="st-check"><input type="checkbox" name="first" checked> Show it first</label></div>` : ""}
+        <p class="st-hint">The clip is made smaller right here on the phone, without sound, and only the first ${BTS_MAX} seconds are kept. Keep this page open.</p>
+        ${progBlock}
+        <div class="st-actions"><button class="st-btn" type="button" data-cancel>Cancel</button><button class="st-btn st-primary" type="submit" disabled>${isNew ? "Add & publish" : "Replace & publish"}</button></div></form>`);
+    const form = $("form", s), go = $("button[type=submit]", s);
+    $("[data-cancel]", s).onclick = () => { delete site._new; closeSheet(); };
+    const picker = videoPicker(s, (ok) => (go.disabled = !ok), { audio: false, maxSec: BTS_MAX });
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (isNew) fields.forEach((f, n) => set(f.path, readField(f, n, form)));
+      const caption = site._new.caption;
+      const before = clone(site); delete before._new;
+      lockSheet(s, true); $(".st-x", s).disabled = true;
+      progress(s, "Making the clip smaller… 0%", 0);
+      picker.run((p) => progress(s, `Making the clip smaller… ${Math.round(p * 100)}%`, p)).then(async ({ video, cover }) => {
+        if (video.size > 24 * 1048576) throw new Error("The clip is too big for the site. Try a shorter one.");
+        const base = slug(caption.en || caption.ar || "clip");
+        const vPath = `assets/bts/${base}.mp4`, cPath = `assets/bts/${base}.jpg`;
+        const files = [{ path: vPath, blob: video }, { path: cPath, blob: cover }];
+        delete site._new;
+        const list = btsList();
+        let gone = [];
+        if (isNew) { const clip = { video: vPath, photo: cPath, caption }; form.first.checked ? list.unshift(clip) : list.push(clip); }
+        else { gone = [old.video, old.photo]; list[which] = { ...old, video: vPath, photo: cPath }; }
+        gone.filter((p) => p && p.startsWith("assets/") && !usedElsewhere(p)).forEach((p) => files.push({ path: p, remove: true }));
+        progress(s, "Uploading… 0%", 0);
+        await saveSite(isNew ? "Studio: add a behind-the-scenes clip" : "Studio: replace a behind-the-scenes clip", files, (p) => progress(s, `Uploading… ${Math.round(p * 100)}%`, p));
+        progress(s, "Published ✓", 1);
+        lockSheet(s, false); closeSheet(); setTimeout(reloadHere, 600);
+      }).catch((x) => {
+        site = before;
+        lockSheet(s, false); $(".st-x", s).disabled = false;
+        $(".st-prog", s).classList.remove("is-on");
+        toast(esc(x.message || String(x)), "bad");
+      });
+    };
+  }
+
+  /* ------------------------------------------------------------------ the About photo */
+  // make a phone photo web-sized (the phone already turns HEIC into JPEG when it is picked)
+  function shrinkPhoto(file, maxSide = 1400) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        c.toBlob((b) => (b ? res(b) : rej(new Error("This photo can't be used. Try another one."))), "image/jpeg", 0.86);
+      };
+      img.onerror = () => rej(new Error("This photo can't be opened here. Try another one."));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function openPhoto() {
+    site.about = site.about || {};
+    const cur = site.about.photo || "", pos = site.about.photoPos || "50% 50%";
+    const POS = [["50% 15%", "Top"], ["50% 50%", "Middle"], ["50% 85%", "Bottom"]];
+    const near = POS.reduce((a, b) => (Math.abs(parseFloat(b[0].split(" ")[1]) - parseFloat(pos.split(" ")[1])) < Math.abs(parseFloat(a[0].split(" ")[1]) - parseFloat(pos.split(" ")[1])) ? b : a))[0];
+    const s = sheet("About photo", `<form class="st-form">
+        <div class="st-field"><p class="st-label">Photo</p>
+          <div class="st-photo"><img alt="" src="${esc(cur)}"${cur ? "" : " hidden"} style="object-position:${esc(pos)}"></div>
+          <button type="button" class="st-pick">＋ Choose a photo from your phone</button>
+          <input type="file" accept="image/*" hidden><p class="st-hint st-pinfo"></p></div>
+        <div class="st-field"><p class="st-label">Which part of the photo to show</p>
+          <div class="st-seg">${POS.map(([v, l]) => `<label><input type="radio" name="pos" value="${v}"${v === near ? " checked" : ""}> ${l}</label>`).join("")}</div></div>
+        ${progBlock}
+        <div class="st-actions"><button class="st-btn" type="button" data-cancel>Cancel</button><button class="st-btn st-primary" type="submit">Save &amp; publish</button></div></form>`);
+    const form = $("form", s), img = $(".st-photo img", s), input = $("input[type=file]", s), info = $(".st-pinfo", s);
+    let file = null;
+    $("[data-cancel]", s).onclick = closeSheet;
+    $(".st-pick", s).onclick = () => input.click();
+    input.onchange = () => {
+      file = input.files[0];
+      if (!file) return;
+      img.src = URL.createObjectURL(file); img.hidden = false;
+      info.textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
+    };
+    $$("input[name=pos]", s).forEach((r) => (r.onchange = () => (img.style.objectPosition = r.value)));
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const newPos = form.pos.value;
+      if (!file && newPos === pos) return closeSheet();
+      const before = clone(site);
+      lockSheet(s, true); $(".st-x", s).disabled = true;
+      try {
+        const files = [];
+        if (file) {
+          progress(s, "Making the photo smaller…", 0.1);
+          const blob = await shrinkPhoto(file);
+          const path = `assets/photos/${slug("photo")}.jpg`;
+          files.push({ path, blob });
+          site.about.photo = path;
+          if (cur && cur.startsWith("assets/") && !usedElsewhere(cur)) files.push({ path: cur, remove: true });
+        }
+        site.about.photoPos = newPos;
+        progress(s, "Uploading… 0%", 0);
+        await saveSite("Studio: change the About photo", files, (p) => progress(s, `Uploading… ${Math.round(p * 100)}%`, p));
+        progress(s, "Published ✓", 1);
+        lockSheet(s, false); closeSheet(); setTimeout(reloadHere, 500);
+      } catch (x) {
+        site = before;
+        lockSheet(s, false); $(".st-x", s).disabled = false;
+        $(".st-prog", s).classList.remove("is-on");
+        toast(esc(x.message || String(x)), "bad");
+      }
+    };
+  }
+
   /* ------------------------------------------------------------------ settings */
   function openSettings() {
     const fields = [
@@ -569,11 +729,14 @@
       { type: "i18n", label: "Location", path: ["location"] }];
     const s = sheet("Settings", `<form class="st-form">${fields.map(fieldHTML).join("")}
         <div class="st-actions"><button class="st-btn" type="button" data-pw>Change password</button><button class="st-btn" type="button" data-hero>Replace hero video</button></div>
+        <div class="st-actions"><button class="st-btn" type="button" data-bts>Behind-the-scenes clips</button><button class="st-btn" type="button" data-photo>About photo</button></div>
         <div class="st-actions"><button class="st-btn" type="button" data-cancel>Cancel</button><button class="st-btn st-primary" type="submit">Save &amp; publish</button></div></form>`);
     const form = $("form", s);
     $("[data-cancel]", s).onclick = closeSheet;
     $("[data-hero]", s).onclick = () => openVideo("showreel");
     $("[data-pw]", s).onclick = openPassword;
+    $("[data-bts]", s).onclick = () => openBts();
+    $("[data-photo]", s).onclick = openPhoto;
     form.onsubmit = async (e) => {
       e.preventDefault();
       const before = clone(site);

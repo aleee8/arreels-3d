@@ -112,14 +112,22 @@
   if (S.about && S.about.photo) {
     const img = $("img", aboutPhoto);
     img.src = S.about.photo;
+    if (S.about.photoPos) img.style.objectPosition = S.about.photoPos;
     img.alt = `${t(S.ownerName) || t(S.firstName)} ${AR_ ? "في موقع التصوير" : "on set"}`;
+    aboutPhoto.hidden = false;
+    $("#about").classList.add("has-photo");
+  } else if (window.AR3D_STUDIO) { // editor only: a spot to tap to add one
+    $("img", aboutPhoto).remove();
+    aboutPhoto.classList.add("is-empty");
+    aboutPhoto.insertAdjacentHTML("afterbegin", "<p>＋ Tap to add your photo</p>");
     aboutPhoto.hidden = false;
     $("#about").classList.add("has-photo");
   }
 
   /* behind the scenes: short clips that play silently while on screen */
   const btsList = ((S.about && S.about.bts) || []).filter((b) => b && (b.video || b.photo));
-  if (!btsList.length) $("#bts").remove();
+  if (!btsList.length && window.AR3D_STUDIO) $("#btsRow").innerHTML = '<figure class="bts-card bts-empty"><div class="bts-media"><p>＋ Tap to add a clip</p></div></figure>';
+  else if (!btsList.length) $("#bts").remove();
   else {
     $("#btsRow").innerHTML = btsList.map((b, i) => `<figure class="bts-card" style="--tilt:${[-3, 2, -2, 3][i % 4]}deg">
       <div class="bts-media">${b.video

@@ -126,3 +126,9 @@ body.st-editing .card.st-ed, body.st-editing .step.st-ed, body.st-editing #phone
 .st-toast.bad { background: #8e2b22; }
 .st-toast.busy::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; vertical-align: -1px; animation: st-spin .7s linear infinite; }
 @keyframes st-spin { to { transform: rotate(360deg); } }
+
+/* About photo screen */
+.st-photo { margin-bottom: 10px; }
+.st-photo img { width: 100%; max-width: 260px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; display: block; }
+.st-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-seg label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(0, 0, 0, .15); cursor: pointer; }
