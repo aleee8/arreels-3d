@@ -110,7 +110,8 @@
       x.setRequestHeader("Accept", "application/vnd.github+json");
       x.setRequestHeader("Content-Type", "application/json");
       x.upload.onprogress = (e) => e.lengthComputable && onProg && onProg(e.loaded / e.total);
-      x.onload = () => (x.status < 300 ? res(JSON.parse(x.responseText)) : rej(new Error(`Upload failed (${x.status})`)));
+      x.onload = () => (x.status < 300 ? res(JSON.parse(x.responseText))
+        : rej(new Error(x.status === 401 ? "The GitHub key has expired or was removed. Open “Set up the key” on the lock screen and add a new one." : `Upload failed (${x.status})`)));
       x.onerror = () => rej(new Error("Upload failed: check the internet connection."));
       x.send(JSON.stringify({ content: b64, encoding: "base64" }));
     });
@@ -355,11 +356,12 @@
       try { const src = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); } catch (e) { /* no sound track: fine */ }
       const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3000000, audioBitsPerSecond: 128000 });
       const chunks = []; rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
-      let cover = null, stopped = false;
+      let cover = null, stopped = false, frames = 0;
       const grabCover = () => new Promise((r) => c.toBlob((b) => r(b), "image/jpeg", 0.82));
       const draw = () => {
         if (stopped) return;
         ctx.drawImage(v, 0, 0, w, h);
+        frames++;
         if (!cover && v.currentTime >= Math.min(1, v.duration / 3)) { cover = "pending"; grabCover().then((b) => (cover = b)); }
         v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw);
       };
@@ -367,8 +369,14 @@
         rec.onstop = () => res(new Blob(chunks, { type: "video/mp4" }));
         rec.onerror = (e) => rej(e.error || new Error("Recording failed."));
       });
-      const resume = () => { if (!document.hidden && !v.ended && !stopped) v.play().catch(() => {}); };
-      document.addEventListener("visibilitychange", resume);
+      // switching apps mid-way: pause the recording too (otherwise it records a frozen picture), then carry on
+      const onVis = () => {
+        if (stopped || v.ended) return;
+        if (document.hidden) { v.pause(); if (rec.state === "recording") rec.pause(); }
+        else { if (rec.state === "paused") rec.resume(); v.play().catch(() => {}); }
+      };
+      document.addEventListener("visibilitychange", onVis);
+      const fail = (msg) => { stopped = true; document.removeEventListener("visibilitychange", onVis); try { rec.stop(); } catch (e) { /* already stopped */ } v.pause(); ac.close && ac.close(); return new Error(msg); };
       rec.start(1000);
       draw();
       await v.play();
@@ -376,13 +384,15 @@
       while (!v.ended) {
         await wait(400);
         onProg && onProg(Math.min(1, v.currentTime / (v.duration || 1)));
-        if (v.currentTime === last && !document.hidden) { if (++still > 25) { stopped = true; rec.stop(); throw new Error("The video stopped playing. Try again and keep this page open."); } } else still = 0;
+        if (v.currentTime === last && !document.hidden) { if (++still > 25) throw fail("The video stopped playing. Try again and keep this page open."); } else still = 0;
         last = v.currentTime;
+        // the phone is too busy (or the page isn't on screen): the result would be choppy, so stop and say so
+        if (v.currentTime > 3 && frames / v.currentTime < 12) throw fail("The phone couldn't keep up, so the video would look choppy. Close other apps, keep this page on screen and try again.");
       }
       ctx.drawImage(v, 0, 0, w, h);
       await wait(250);
       stopped = true; rec.stop();
-      document.removeEventListener("visibilitychange", resume);
+      document.removeEventListener("visibilitychange", onVis);
       const out = await done;
       if (!(cover instanceof Blob)) cover = await grabCover();
       ac.close && ac.close();
