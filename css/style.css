@@ -471,7 +471,7 @@ html.lenis-stopped { overflow: hidden; }
 
 /* ---------- behind the scenes ---------- */
 .bts { padding-top: clamp(80px, 12vh, 140px); padding-bottom: clamp(60px, 10vh, 120px); }
-.bts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); max-width: 1100px; margin: 0 auto; perspective: 1400px; }
+.bts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); max-width: 940px; margin: 0 auto; perspective: 1400px; }
 .bts-card { margin: 0; transform: rotate(var(--tilt, 0deg)); transition: transform var(--t-std) var(--ease); }
 .bts-card:hover { transform: rotate(0deg) translateY(-8px) scale(1.02); }
 .bts-media { position: relative; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #1c1814; box-shadow: 0 30px 60px -30px rgba(40, 26, 14, .55); }
