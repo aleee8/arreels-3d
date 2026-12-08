@@ -385,6 +385,9 @@ html[lang="ar"] .contact-title { font-weight: 900; text-transform: none; line-he
 .contact-ctas { display: flex; flex-wrap: wrap; gap: 16px; }
 .footer { margin-top: auto; padding-top: 90px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 14px; }
 .footer-tc { font-family: var(--font-mono); color: var(--tan); }
+.footer-credit { flex-basis: 100%; text-align: center; font: 500 12px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; opacity: .55; transition: opacity var(--t-std); }
+.footer-credit b { font-weight: 700; color: var(--tan); letter-spacing: .1em; }
+.footer-credit:hover { opacity: 1; }
 
 /* ---------- lightbox ---------- */
 .lightbox {
