@@ -27,5 +27,20 @@ python -m http.server 5180 --directory "%USERPROFILE%\Desktop\arreels-3d"
 
 ## Editing text and videos
 All text, prices, links and the reel list are in `js/content.js`. Videos and covers go
-in `assets/`. After changing a CSS/JS file, bump `?v=10` in `index.html` so browsers
+in `assets/`. After changing a CSS/JS file, bump `?v=11` in `index.html` so browsers
 load the new version.
+
+## Studio (private editor)
+Open **https://aleee8.github.io/arreels-3d/studio/** and enter the password. The page is the real
+site, plus a bar at the bottom:
+- **✎ Edit**: tap any text (headlines, prices, steps, numbers, about) to change it in English and Arabic.
+- **＋ Reel / 🎞 Reels**: add a reel from the phone's Photos, or rename, move, replace or delete reels.
+  The video is shrunk to a web-sized MP4 on the phone and a thumbnail is made automatically.
+- **⚙**: WhatsApp number and message, Instagram, name, location, hero video, change password.
+
+Every **Save** publishes to GitHub; visitors see it within a few minutes.
+
+**One-time setup** (on the lock screen, "Set up the key"): paste a GitHub *fine-grained token* with
+access to only this repo and **Contents: Read and write**, and choose a password (10+ characters).
+The token is stored scrambled in `studio/key.json`; only the password unscrambles it. To lock out
+everyone, delete or regenerate that token on GitHub.

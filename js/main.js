@@ -249,6 +249,7 @@
       el = el || cards[front] || cards[0];
       const i = +el.dataset.i;
       snap = angle + norm(-(i * STEP) - angle); vel = 0; // bring the tapped card to the front...
+      if (AR.onReel && AR.onReel(i)) return;              // (admin studio: edit it instead)
       openLightbox(i, e.clientX, e.clientY);              // ...and play it
     }
   };
@@ -257,7 +258,7 @@
   // keyboard: Enter / Space on a reel opens it too
   ring.addEventListener("click", (e) => {
     const el = e.target.closest(".reel");
-    if (el && e.detail === 0) openLightbox(+el.dataset.i);
+    if (el && e.detail === 0 && !(AR.onReel && AR.onReel(+el.dataset.i))) openLightbox(+el.dataset.i);
   });
   const nudge = (dir) => { vel = 0; snap = Math.round(angle / STEP) * STEP + dir * STEP; lastInteract = lastUser = performance.now(); };
   $("#ringPrev").addEventListener("click", () => nudge(AR_ ? -1 : 1));
@@ -382,6 +383,7 @@
       requestAnimationFrame(raf);
     }
     lenis.stop(); // until the loader is gone
+    AR.lenis = lenis;
   }
   $$("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
     const id = a.getAttribute("href");
