@@ -144,11 +144,11 @@ window.SITE = {
       "video": "assets/videos/collaboration-myal5rjr.mp4",
       "cover": "assets/images/collaboration-myal5rjr.jpg",
       "title": {
-        "en": "Collaboration",
+        "en": "Hoodie advertising",
         "ar": ""
       },
       "client": {
-        "en": "Masri garage",
+        "en": "Hoodies Heaven",
         "ar": ""
       },
       "category": {
