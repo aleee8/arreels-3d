@@ -155,6 +155,22 @@ window.SITE = {
         "en": "",
         "ar": ""
       }
+    },
+    {
+      "video": "assets/videos/car-shoot-myal33hc.mp4",
+      "cover": "assets/images/car-shoot-myal33hc.jpg",
+      "title": {
+        "en": "Car shoot",
+        "ar": ""
+      },
+      "client": {
+        "en": "",
+        "ar": ""
+      },
+      "category": {
+        "en": "",
+        "ar": ""
+      }
     }
   ],
   "services": [
