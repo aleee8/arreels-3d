@@ -141,8 +141,8 @@ window.SITE = {
       }
     },
     {
-      "video": "assets/videos/collaboration-mxevqjnr.mp4",
-      "cover": "assets/images/collaboration-mxevqjnr.jpg",
+      "video": "assets/videos/collaboration-myal5rjr.mp4",
+      "cover": "assets/images/collaboration-myal5rjr.jpg",
       "title": {
         "en": "Collaboration",
         "ar": ""
