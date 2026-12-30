@@ -141,22 +141,6 @@ window.SITE = {
       }
     },
     {
-      "video": "assets/videos/sep-passport-hoodie.mp4",
-      "cover": "assets/images/sep-passport-hoodie.jpg",
-      "title": {
-        "en": "The passport hoodie",
-        "ar": "هودي جواز السفر"
-      },
-      "client": {
-        "en": "SEP",
-        "ar": "SEP"
-      },
-      "category": {
-        "en": "Fashion",
-        "ar": "أزياء"
-      }
-    },
-    {
       "video": "assets/videos/collaboration-mxevqjnr.mp4",
       "cover": "assets/images/collaboration-mxevqjnr.jpg",
       "title": {
